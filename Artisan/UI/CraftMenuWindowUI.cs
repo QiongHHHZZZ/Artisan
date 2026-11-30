@@ -1,4 +1,4 @@
-﻿using Artisan.Autocraft;
+using Artisan.Autocraft;
 using Artisan.CraftingLists;
 using Artisan.CraftingLogic;
 using Artisan.CraftingLogic.Solvers;
@@ -25,7 +25,6 @@ namespace Artisan.UI
         private static string T(string key) => L10n.Tr(key);
         private static string T(string key, params object[] args) => L10n.Tr(key, args);
 
-        public bool EnableMacroOptions { get; set; }
         public ExpertSolverSettingsUI ExpertSettingsUI = new();
 
         public CraftMenuWindowUI(string windowName, ImGuiWindowFlags flags) : base(GetWindowTitle(windowName), flags)
@@ -270,28 +269,26 @@ namespace Artisan.UI
                     }
                 }
 
-                if (EnableMacroOptions)
+                ImGui.Spacing();
+
+                if (SimpleTweaks.IsFocusTweakEnabled())
                 {
-                    ImGui.Spacing();
-
-                    if (SimpleTweaks.IsFocusTweakEnabled())
-                    {
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, T("Warning: You have the \"Auto Focus Recipe Search\" SimpleTweak enabled. This is highly incompatible with Artisan and is recommended to disable it."));
-                    }
-
-                    if (Endurance.RecipeID == 0)
-                    {
-                        return;
-                    }
-
-                    changed |= config.Draw(Endurance.RecipeID);
-
-                    if (changed)
-                    {
-                        P.Config.RecipeConfigs[Endurance.RecipeID] = config;
-                        P.Config.Save();
-                    }
+                    ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, T("Warning: You have the \"Auto Focus Recipe Search\" SimpleTweak enabled. This is highly incompatible with Artisan and is recommended to disable it."));
                 }
+
+                if (Endurance.RecipeID == 0)
+                {
+                    return;
+                }
+
+                changed |= config.Draw(Endurance.RecipeID);
+
+                if (changed)
+                {
+                    P.Config.RecipeConfigs[Endurance.RecipeID] = config;
+                    P.Config.Save();
+                }
+
             }
             catch { }
         }

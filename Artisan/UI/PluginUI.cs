@@ -4,6 +4,7 @@ using Artisan.CraftingLogic;
 using Artisan.FCWorkshops;
 using Artisan.RawInformation;
 using Artisan.RawInformation.Character;
+using Artisan.UI.KTK;
 using Artisan.UI.Tables;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
@@ -885,8 +886,8 @@ namespace Artisan.UI
                 changed |= ImGui.Checkbox(T("Expanded Crafting Log search bar"), ref P.Config.ReplaceSearch);
                 ImGuiComponents.HelpMarker(T("Expands the search bar in the Crafting Log with instant results. Click on any result to open it in the Crafting Log."));
 
-                changed |= ImGui.Checkbox(T("Use Native Craft-X Buttons in Recipe Log"), ref P.Config.UseNativeButtons);
-                ImGuiComponents.HelpMarker(T("This will change the Craft-X button interface to one using native game assets."));
+                //changed |= ImGui.Checkbox("Use Native Craft-X Buttons in Recipe Log", ref P.Config.UseNativeButtons);
+                //ImGuiComponents.HelpMarker("This will change the Craft-X button interface to one using native game assets.");
 
                 changed |= ImGui.Checkbox(T("Show leveling category completion in Crafting Log"), ref P.Config.ShowLevelingRecipeProgress);
                 ImGuiComponents.HelpMarker(T("Shows a total of completed recipes in each leveling category, or a tick if all are completed."));
