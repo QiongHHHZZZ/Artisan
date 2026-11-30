@@ -139,8 +139,8 @@ namespace Artisan.UI.KTK
                 }
 
                 Crystal2Label.IsVisible = numberOfCrystals == 2;
-                Crystal1Label.String = $"Crystal 1 Restock: {RetainerInfo.GetRetainerItemCount(firstCrystalId)}";
-                Crystal2Label.String = $"Crystal 2 Restock: {RetainerInfo.GetRetainerItemCount(secondCrystalId)}";
+                Crystal1Label.String = T("Crystal 1 Restock: {0}", RetainerInfo.GetRetainerItemCount(firstCrystalId));
+                Crystal2Label.String = T("Crystal 2 Restock: {0}", RetainerInfo.GetRetainerItemCount(secondCrystalId));
                 Ingredient1Restock.IsVisible = numberOfIngredients >= 1;
                 Ingredient2Restock.IsVisible = numberOfIngredients >= 2;
                 Ingredient3Restock.IsVisible = numberOfIngredients >= 3;
@@ -153,12 +153,12 @@ namespace Artisan.UI.KTK
                 Ingredient4RestockSeperator.IsVisible = numberOfIngredients >= 4;
                 Ingredient5RestockSeperator.IsVisible = numberOfIngredients >= 5;
                 Ingredient6RestockSeperator.IsVisible = numberOfIngredients >= 6;
-                Ingredient1Restock.String = $"Restock: {FormatRetainerItemCount(firstIngredientId)}";
-                Ingredient2Restock.String = $"Restock: {FormatRetainerItemCount(secondIngredientId)}";
-                Ingredient3Restock.String = $"Restock: {FormatRetainerItemCount(thirdIngredientId)}";
-                Ingredient4Restock.String = $"Restock: {FormatRetainerItemCount(fourthIngredientId)}";
-                Ingredient5Restock.String = $"Restock: {FormatRetainerItemCount(fifthIngredientId)}";
-                Ingredient6Restock.String = $"Restock: {FormatRetainerItemCount(sixthIngredientId)}";
+                Ingredient1Restock.String = T("Restock: {0}", FormatRetainerItemCount(firstIngredientId));
+                Ingredient2Restock.String = T("Restock: {0}", FormatRetainerItemCount(secondIngredientId));
+                Ingredient3Restock.String = T("Restock: {0}", FormatRetainerItemCount(thirdIngredientId));
+                Ingredient4Restock.String = T("Restock: {0}", FormatRetainerItemCount(fourthIngredientId));
+                Ingredient5Restock.String = T("Restock: {0}", FormatRetainerItemCount(fifthIngredientId));
+                Ingredient6Restock.String = T("Restock: {0}", FormatRetainerItemCount(sixthIngredientId));
             }
             //}
         }
@@ -313,10 +313,10 @@ namespace Artisan.UI.KTK
                 {
                     Position = new Vector2(SynthesizeAll.X, SynthesizeAll.Y + SynthesizeAll.Height),
                     Size = new Vector2(140, 36),
-                    String = "Restock",
+                    String = T("Restock"),
                     OnClick = () => RestockX(),
                     IsEnabled = true,
-                    TextTooltip = "Button added by Artisan.",
+                    TextTooltip = T("Button added by Artisan."),
                     NodeId = 100002
                 };
 
@@ -330,7 +330,7 @@ namespace Artisan.UI.KTK
                     OnValueUpdate = (t) =>
                     {
                         restockVal = t;
-                        RestockButton?.String = restockVal == 0 ? $"Restock" : $"Restock {t}";
+                        RestockButton?.String = restockVal == 0 ? T("Restock") : T("Restock {0}", t);
                     },
                     Max = 999,
                     IsEnabled = true,
@@ -345,7 +345,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(0, RestockXCounter.Y),
                     Size = new Vector2(RestockXCounter.X - 16, 28),
                     FontSize = 12,
-                    String = $"Restock: {FormatNumber(restockable.AllIngredients)} (Excl. Crystals: {FormatNumber(restockable.ExcludingCrystals)})",
+                    String = T("Restock: {0} (Excl. Crystals: {1})", FormatNumber(restockable.AllIngredients), FormatNumber(restockable.ExcludingCrystals)),
                     NodeId = 100004
                 };
 
@@ -358,7 +358,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(secondCrystal->X + 120, 138),
                     Size = new Vector2(140, 28),
                     FontSize = 12,
-                    String = $"Crystal 1 Restock:",
+                    String = T("Crystal 1 Restock:"),
                     NodeId = 100005
                 };
 
@@ -369,7 +369,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(Crystal1Label.X, 152),
                     Size = new Vector2(140, 28),
                     FontSize = 12,
-                    String = $"Crystal 2 Restock:",
+                    String = T("Crystal 2 Restock:"),
                     NodeId = 100006,
                     IsVisible = numberOfCrystals == 2
                 };
@@ -388,7 +388,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(ing1Base->X + ing1Base->Width + 8, ing1Base->Y),
                     Size = new Vector2(162, ing1Base->Height),
                     FontSize = 12,
-                    String = $"Restock:",
+                    String = T("Restock:"),
                     NodeId = 100007,
                     IsVisible = numberOfIngredients >= 1
                 };
@@ -400,7 +400,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(ing2Base->X + ing2Base->Width + 8, ing2Base->Y),
                     Size = Ingredient1Restock.Size,
                     FontSize = Ingredient1Restock.FontSize,
-                    String = $"Restock:",
+                    String = T("Restock:"),
                     NodeId = 100008,
                     IsVisible = numberOfIngredients >= 2
                 };
@@ -412,7 +412,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(ing3Base->X + ing3Base->Width + 8, ing3Base->Y),
                     Size = Ingredient1Restock.Size,
                     FontSize = Ingredient1Restock.FontSize,
-                    String = $"Restock:",
+                    String = T("Restock:"),
                     NodeId = 100009,
                     IsVisible = numberOfIngredients >= 3
                 };
@@ -424,7 +424,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(ing4Base->X + ing4Base->Width + 8, ing4Base->Y),
                     Size = Ingredient1Restock.Size,
                     FontSize = Ingredient1Restock.FontSize,
-                    String = $"Restock:",
+                    String = T("Restock:"),
                     NodeId = 100010,
                     IsVisible = numberOfIngredients >= 4
                 };
@@ -436,7 +436,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(ing5Base->X + ing5Base->Width + 8, ing5Base->Y),
                     Size = Ingredient1Restock.Size,
                     FontSize = Ingredient1Restock.FontSize,
-                    String = $"Restock:",
+                    String = T("Restock:"),
                     NodeId = 100011,
                     IsVisible = numberOfIngredients >= 5
                 };
@@ -448,7 +448,7 @@ namespace Artisan.UI.KTK
                     Position = new Vector2(ing6Base->X + ing6Base->Width + 8, ing6Base->Y),
                     Size = Ingredient1Restock.Size,
                     FontSize = Ingredient1Restock.FontSize,
-                    String = $"Restock:",
+                    String = T("Restock:"),
                     NodeId = 100012,
                     IsVisible = numberOfIngredients >= 6
                 };
@@ -533,7 +533,7 @@ namespace Artisan.UI.KTK
                 {
                     Position = new Vector2(12, SynthesizeXCounter.Y + SynthesizeXCounter.Height),
                     Size = new Vector2(140, 36),
-                    String = "Please install and enable Allagan Tools for retainer restock features.",
+                    String = T("Please install and enable Allagan Tools for retainer restock features."),
                     FontSize = 12,
                     NodeId = 100013
                 };

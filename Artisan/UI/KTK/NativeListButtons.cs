@@ -28,6 +28,8 @@ namespace Artisan.UI.KTK
         bool timersResized;
         bool? timersShiftShown;
 
+        private static string T(string key, params object[] args) => L10n.Tr(key, args);
+
         static bool Shift => Svc.KeyState[VirtualKey.SHIFT];
 
         public NativeListButtons()
@@ -72,14 +74,14 @@ namespace Artisan.UI.KTK
                 Position = position,
                 Size = size,
                 OnClick = onClick,
-                TextTooltip = "Button added by Artisan.",
+                TextTooltip = T("Button added by Artisan."),
                 NodeId = nodeId,
             };
             button.AttachNode(addon);
             return button;
         }
 
-        static string GCLabel(bool subcrafts) => $"Create Crafting List{(subcrafts ? " (with subcrafts)" : "")}{(Shift ? " (Star only)" : "")}";
+        static string GCLabel(bool subcrafts) => T($"Create Crafting List{(subcrafts ? " (with subcrafts)" : "")}{(Shift ? " (Star only)" : "")}");
 
         static void OpenLists()
         {
@@ -99,9 +101,9 @@ namespace Artisan.UI.KTK
                 var bottom = pos.Y + node->Height;
                 var size = new Vector2(380, 28);
                 workshopPhase = MakeButton(addon, new Vector2(pos.X + 4, bottom - 48), size, 100100, () => RecipeWindowUI.CreateWorkshopPhaseList(addon, false));
-                workshopPhase.String = "Create crafting list for this phase";
+                workshopPhase.String = T("Create crafting list for this phase");
                 workshopPhasePrecrafts = MakeButton(addon, new Vector2(pos.X + 4, bottom - 18), size, 100101, () => RecipeWindowUI.CreateWorkshopPhaseList(addon, true));
-                workshopPhasePrecrafts.String = "Create crafting list for this phase (including precrafts)";
+                workshopPhasePrecrafts.String = T("Create crafting list for this phase (including precrafts)");
             }
 
             var visible = node->IsVisible();
