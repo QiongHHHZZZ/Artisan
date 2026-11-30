@@ -779,6 +779,8 @@ internal static class L10n
         ["Crystal 1 Restock: {0}"] = "水晶 1 可补货：{0}",
         ["Crystal 2 Restock: {0}"] = "水晶 2 可补货：{0}",
         ["Please install and enable Allagan Tools for retainer restock features."] = "请安装并启用 Allagan Tools 以使用雇员补货功能。",
+        ["Not enough stock for {0} in retainers.\nNeeded: {1}, Available: {2}. Will withdraw what is available."] = "雇员库存不足：{0}\n需要：{1}，可用：{2}。将取出当前可用数量。",
+        ["Artisan has failed to initialise a memory hook due to a bug in a third party library. Some functionality may not work correctly. Please restart your game to try and resolve."] = "由于第三方库的缺陷，Artisan 初始化内存钩子失败。部分功能可能无法正常工作。请重启游戏尝试解决。",
         ["You have turned off Allagan Tools integration."] = "你已关闭 Allagan Tools 集成。",
         ["Recipes"] = "配方",
         ["Ingredients"] = "材料",

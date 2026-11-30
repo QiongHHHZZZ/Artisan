@@ -1,4 +1,4 @@
-﻿using Artisan.Autocraft;
+using Artisan.Autocraft;
 using Artisan.CraftingLists;
 using Artisan.CraftingLogic;
 using Artisan.GameInterop.CSExt;
@@ -67,7 +67,7 @@ public unsafe static class PreCrafting
             catch (Exception ex)
             {
                 ReloadedShitItself = true;
-                Svc.Framework.RunOnTick(() => DuoLog.Error("Artisan has failed to initialise a memory hook due to a bug in a third party library. Some functionality may not work correctly. Please restart your game to try and resolve."), TimeSpan.FromSeconds(3));
+                Svc.Framework.RunOnTick(() => DuoLog.Error(T("Artisan has failed to initialise a memory hook due to a bug in a third party library. Some functionality may not work correctly. Please restart your game to try and resolve.")), TimeSpan.FromSeconds(3));
             }
         }
     }
