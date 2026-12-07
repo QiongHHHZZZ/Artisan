@@ -704,5 +704,42 @@ namespace Artisan.Resources.Solvers {
                 return ResourceManager.GetString("ProgressOnlySolver", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Requires Level {0}.
+        /// </summary>
+        internal static string RequiresLevelX {
+            get {
+                return ResourceManager.GetString("RequiresLevelX", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to unlock Manipulation.
+        /// </summary>
+        internal static string NeedToUnlockManipulation {
+            get {
+                return ResourceManager.GetString("NeedToUnlockManipulation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You do not meet the minimum stats for this macro.
+        /// </summary>
+        internal static string MacroNeedsBetterStats {
+            get {
+                return ResourceManager.GetString("MacroNeedsBetterStats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not work before unlocking {0}. Please use {1}.
+        /// </summary>
+        internal static string RaphaelNeedsUnlockedAction {
+            get {
+                return ResourceManager.GetString("RaphaelNeedsUnlockedAction", resourceCulture);
+            }
+        }
+        
     }
 }

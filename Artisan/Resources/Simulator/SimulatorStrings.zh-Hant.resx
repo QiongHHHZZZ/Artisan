@@ -337,4 +337,97 @@
   <data name="SimulatorIntro" xml:space="preserve">
     <value>無需消耗素材，即可用求解器或巨集試做任意配方。可以逐步檢視單次製作，也可以多次執行以了解其完成的穩定程度。</value>
   </data>
+  <data name="CraftFailedDurability" xml:space="preserve">
+    <value>製作失敗：耐久不足</value>
+  </data>
+  <data name="CraftFailedMinQuality" xml:space="preserve">
+    <value>製作失敗：未達到最低品質要求</value>
+  </data>
+  <data name="CraftSucceededQ1" xml:space="preserve">
+    <value>製作完成：達到第 1 檔品質門檻</value>
+  </data>
+  <data name="CraftSucceededQ2" xml:space="preserve">
+    <value>製作完成：達到第 2 檔品質門檻</value>
+  </data>
+  <data name="CraftSucceededQ3" xml:space="preserve">
+    <value>製作完成：達到第 3 檔品質門檻</value>
+  </data>
+  <data name="CraftSucceededMaxQuality" xml:space="preserve">
+    <value>製作完成：滿品質</value>
+  </data>
+  <data name="CraftSucceededSomeQuality" xml:space="preserve">
+    <value>製作完成：未滿品質</value>
+  </data>
+  <data name="CraftSucceededNoQualityReq" xml:space="preserve">
+    <value>製作完成：無品質要求</value>
+  </data>
+  <data name="CraftSucceededMetQualityReq" xml:space="preserve">
+    <value>製作完成：滿足品質要求</value>
+  </data>
+  <data name="CannotUseCondition" xml:space="preserve">
+    <value>目前狀態不是高品質/最高品質，且未啟用{0}。</value>
+  </data>
+  <data name="CannotUseWasteNot" xml:space="preserve">
+    <value>你目前有{0}生效。</value>
+  </data>
+  <data name="CannotUseFirstStep" xml:space="preserve">
+    <value>你不在製作的第一步。</value>
+  </data>
+  <data name="CannotUseInnerQuietStacks" xml:space="preserve">
+    <value>你的{0}層數少於 10。</value>
+  </data>
+  <data name="CannotUseNoInnerQuiet" xml:space="preserve">
+    <value>你的{0}層數為 0。</value>
+  </data>
+  <data name="CannotUseExpertRecipe" xml:space="preserve">
+    <value>這是專家配方。</value>
+  </data>
+  <data name="CannotUseLevelNotLowEnough" xml:space="preserve">
+    <value>配方等級並未比你的目前等級低至少 10 級。</value>
+  </data>
+  <data name="CannotUseManipulationLocked" xml:space="preserve">
+    <value>你尚未解鎖{0}。</value>
+  </data>
+  <data name="CannotUseOutOfDelineations" xml:space="preserve">
+    <value>你的能工巧匠圖紙已用完。</value>
+  </data>
+  <data name="CannotUseObservationLimit" xml:space="preserve">
+    <value>你已經使用過{0} 3 次。</value>
+  </data>
+  <data name="CannotUseNotSpecialist" xml:space="preserve">
+    <value>你不是專家。</value>
+  </data>
+  <data name="CannotUseHeartAndSoulUsed" xml:space="preserve">
+    <value>{0}已不再可用於本次製作。</value>
+  </data>
+  <data name="CannotUseTrainedPerfectionUsed" xml:space="preserve">
+    <value>你已經使用過{0}。</value>
+  </data>
+  <data name="CannotUseHastyTouchFailed" xml:space="preserve">
+    <value>{0}未成功。</value>
+  </data>
+  <data name="CannotUseQuickInnovationUsed" xml:space="preserve">
+    <value>{0}已不再可用於本次製作。</value>
+  </data>
+  <data name="CannotUseInnovationBuff" xml:space="preserve">
+    <value>你有一個{0}增益。</value>
+  </data>
+  <data name="CannotUseMaterialMiracleUnavailable" xml:space="preserve">
+    <value>本次製作不能使用{0}。</value>
+  </data>
+  <data name="CannotUseMaterialMiracleActive" xml:space="preserve">
+    <value>{0}已經生效。</value>
+  </data>
+  <data name="CannotUseMaterialMiracleNoCharges" xml:space="preserve">
+    <value>你已沒有更多{0}次數。</value>
+  </data>
+  <data name="CannotUseSteadyHandUnavailable" xml:space="preserve">
+    <value>本次製作不能使用{0}。</value>
+  </data>
+  <data name="CannotUseSteadyHandNoCharges" xml:space="preserve">
+    <value>你已沒有更多{0}次數。</value>
+  </data>
+  <data name="CannotUseNotEnoughCP" xml:space="preserve">
+    <value>製作力不足。</value>
+  </data>
 </root>

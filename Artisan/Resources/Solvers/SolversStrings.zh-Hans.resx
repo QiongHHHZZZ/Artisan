@@ -277,4 +277,16 @@
   <data name="ProgressOnlySolver" xml:space="preserve">
     <value>仅进展求解器</value>
   </data>
+  <data name="RequiresLevelX" xml:space="preserve">
+    <value>需要达到 {0} 级</value>
+  </data>
+  <data name="NeedToUnlockManipulation" xml:space="preserve">
+    <value>需要先解锁“掌握俭约加工”。</value>
+  </data>
+  <data name="MacroNeedsBetterStats" xml:space="preserve">
+    <value>当前属性未达到该宏最低要求</value>
+  </data>
+  <data name="RaphaelNeedsUnlockedAction" xml:space="preserve">
+    <value>在解锁{0}前不可用，请改用{1}。</value>
+  </data>
 </root>

@@ -44,7 +44,7 @@ namespace Artisan.CraftingLogic.Solvers
 
         public IEnumerable<ISolverDefinition.Desc> Flavours(CraftState craft)
         {
-            yield return new(this, 3, 2, SolversStrings.RaphaelRecipeSolver, craft.StatLevel < 7 ? $"Does not work before unlocking {Skills.MastersMend.NameOfAction()}. Please use Standard Recipe Solver" : "");
+            yield return new(this, 3, 2, SolversStrings.RaphaelRecipeSolver, craft.StatLevel < 7 ? string.Format(SolversStrings.RaphaelNeedsUnlockedAction, Skills.MastersMend.NameOfAction(), SolversStrings.StandardRecipeSolver) : "");
         }
 
         public IEnumerable<ISolverDefinition.Desc> Flavours()

@@ -44,7 +44,20 @@ public static class Simulator
 
     public static string ToOutputString(this CraftStatus status)
     {
-        return status.GetAttribute<DescriptionAttribute>().Description;
+        return status switch
+        {
+            CraftStatus.InProgress => SimulatorStrings.CraftInProgress,
+            CraftStatus.FailedDurability => SimulatorStrings.CraftFailedDurability,
+            CraftStatus.FailedMinQuality => SimulatorStrings.CraftFailedMinQuality,
+            CraftStatus.SucceededQ1 => SimulatorStrings.CraftSucceededQ1,
+            CraftStatus.SucceededQ2 => SimulatorStrings.CraftSucceededQ2,
+            CraftStatus.SucceededQ3 => SimulatorStrings.CraftSucceededQ3,
+            CraftStatus.SucceededMaxQuality => SimulatorStrings.CraftSucceededMaxQuality,
+            CraftStatus.SucceededSomeQuality => SimulatorStrings.CraftSucceededSomeQuality,
+            CraftStatus.SucceededNoQualityReq => SimulatorStrings.CraftSucceededNoQualityReq,
+            CraftStatus.SucceededMetQualityReq => SimulatorStrings.CraftSucceededMetQualityReq,
+            _ => status.GetAttribute<DescriptionAttribute>().Description,
+        };
     }
 
     public enum ExecuteResult
@@ -336,26 +349,26 @@ public static class Simulator
         {
             reason = action switch
             {
-                Skills.IntensiveSynthesis or Skills.PreciseTouch or Skills.TricksOfTrade => "Condition is not Good/Excellent or Heart and Soul is not active",
-                Skills.PrudentSynthesis or Skills.PrudentTouch => "You have a Waste Not buff",
-                Skills.MuscleMemory or Skills.Reflect => "You are not on the first step of the craft",
-                Skills.TrainedFinesse => "You have less than 10 Inner Quiet stacks",
-                Skills.ByregotsBlessing => "You have 0 Inner Quiet stacks",
-                Skills.TrainedEye => craft.CraftExpert ? "Craft is expert" : step.Index != 1 ? "You are not on the first step of the craft" : "Craft is not 10 or more levels lower than your current level",
-                Skills.Manipulation => "You haven't unlocked Manipulation",
-                Skills.CarefulObservation => craft.Specialist ? Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : $"You already used Careful Observation 3 times" : "You are not a specialist",
-                Skills.HeartAndSoul => craft.Specialist ? Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : "You don't have Heart & Soul available anymore for this craft" : "You are not a specialist",
-                Skills.TrainedPerfection => "You have already used Trained Perfection",
-                Skills.DaringTouch => "Hasty Touch did not succeed",
-                Skills.QuickInnovation => !craft.Specialist ? "You are not a specialist" : Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : step.QuickInnoLeft == 0 ? "You don't have Quick Innovation available anymore for this craft" : step.InnovationLeft > 0 ? "You have an Innovation buff" : "",
-                Skills.MaterialMiracle => !craft.MissionHasMaterialMiracle ? "This craft cannot use Material Miracle" : step.MaterialMiracleActive ? "You already have Material Miracle active" : step.MaterialMiracleCharges == 0 ? "You have no more Material Miracle charges" : "",
-                Skills.SteadyHand => !craft.MissionHasSteadyHand ? "This craft cannot use Steady Hand" : step.SteadyHandCharges == 0 ? "You have no more Steady Hand charges" : "",
+                Skills.IntensiveSynthesis or Skills.PreciseTouch or Skills.TricksOfTrade => string.Format(SimulatorStrings.CannotUseCondition, Skills.HeartAndSoul.NameOfAction()),
+                Skills.PrudentSynthesis or Skills.PrudentTouch => string.Format(SimulatorStrings.CannotUseWasteNot, Skills.WasteNot.NameOfAction()),
+                Skills.MuscleMemory or Skills.Reflect => SimulatorStrings.CannotUseFirstStep,
+                Skills.TrainedFinesse => string.Format(SimulatorStrings.CannotUseInnerQuietStacks, Buffs.InnerQuiet.NameOfBuff()),
+                Skills.ByregotsBlessing => string.Format(SimulatorStrings.CannotUseNoInnerQuiet, Buffs.InnerQuiet.NameOfBuff()),
+                Skills.TrainedEye => craft.CraftExpert ? SimulatorStrings.CannotUseExpertRecipe : step.Index != 1 ? SimulatorStrings.CannotUseFirstStep : SimulatorStrings.CannotUseLevelNotLowEnough,
+                Skills.Manipulation => string.Format(SimulatorStrings.CannotUseManipulationLocked, Skills.Manipulation.NameOfAction()),
+                Skills.CarefulObservation => craft.Specialist ? Crafting.DelineationCount() == 0 ? SimulatorStrings.CannotUseOutOfDelineations : string.Format(SimulatorStrings.CannotUseObservationLimit, Skills.CarefulObservation.NameOfAction()) : SimulatorStrings.CannotUseNotSpecialist,
+                Skills.HeartAndSoul => craft.Specialist ? Crafting.DelineationCount() == 0 ? SimulatorStrings.CannotUseOutOfDelineations : string.Format(SimulatorStrings.CannotUseHeartAndSoulUsed, Skills.HeartAndSoul.NameOfAction()) : SimulatorStrings.CannotUseNotSpecialist,
+                Skills.TrainedPerfection => string.Format(SimulatorStrings.CannotUseTrainedPerfectionUsed, Skills.TrainedPerfection.NameOfAction()),
+                Skills.DaringTouch => string.Format(SimulatorStrings.CannotUseHastyTouchFailed, Skills.HastyTouch.NameOfAction()),
+                Skills.QuickInnovation => !craft.Specialist ? SimulatorStrings.CannotUseNotSpecialist : Crafting.DelineationCount() == 0 ? SimulatorStrings.CannotUseOutOfDelineations : step.QuickInnoLeft == 0 ? string.Format(SimulatorStrings.CannotUseQuickInnovationUsed, Skills.QuickInnovation.NameOfAction()) : step.InnovationLeft > 0 ? string.Format(SimulatorStrings.CannotUseInnovationBuff, Buffs.Innovation.NameOfBuff()) : "",
+                Skills.MaterialMiracle => !craft.MissionHasMaterialMiracle ? string.Format(SimulatorStrings.CannotUseMaterialMiracleUnavailable, Skills.MaterialMiracle.NameOfAction()) : step.MaterialMiracleActive ? string.Format(SimulatorStrings.CannotUseMaterialMiracleActive, Skills.MaterialMiracle.NameOfAction()) : step.MaterialMiracleCharges == 0 ? string.Format(SimulatorStrings.CannotUseMaterialMiracleNoCharges, Skills.MaterialMiracle.NameOfAction()) : "",
+                Skills.SteadyHand => !craft.MissionHasSteadyHand ? string.Format(SimulatorStrings.CannotUseSteadyHandUnavailable, Skills.SteadyHand.NameOfAction()) : step.SteadyHandCharges == 0 ? string.Format(SimulatorStrings.CannotUseSteadyHandNoCharges, Skills.SteadyHand.NameOfAction()) : "",
                 // Anything else can only be unusable for lack of CP or level; the CP case is named below
                 _ => "",
             };
 
             if (step.RemainingCP < GetCPCost(step, action))
-                reason = "You have not enough CP.";
+                reason = SimulatorStrings.CannotUseNotEnoughCP;
 
             return true;
         }

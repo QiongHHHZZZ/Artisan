@@ -81,7 +81,7 @@ internal static class CraftingListContextMenu
             if (recipe != null)
             {
                 var menuItem = new MenuItem();
-                menuItem.Name = "Open Recipe Log";
+                menuItem.Name = ListsStrings.OpenRecipeLog;
                 menuItem.PrefixChar = 'A';
                 menuItem.PrefixColor = 706;
                 menuItem.OnClicked += clickedArgs => CraftingListFunctions.OpenRecipeByID(recipe.Value.RowId, true);
@@ -92,7 +92,7 @@ internal static class CraftingListContextMenu
 
                 var subMenu = new MenuItem();
                 subMenu.IsSubmenu = true;
-                subMenu.Name = "Artisan Crafting List";
+                subMenu.Name = ListsStrings.ArtisanCraftingList;
                 subMenu.PrefixChar = 'A';
                 subMenu.PrefixColor = 706;
 
@@ -117,7 +117,7 @@ internal static class CraftingListContextMenu
                 if (listOfRecipes.Count > 0)
                 {
                     var menuItem = new MenuItem();
-                    menuItem.Name = "Create Artisan Crafting List For Outfit";
+                    menuItem.Name = ListsStrings.CreateCraftingListForOutfit;
                     menuItem.IsSubmenu = true;
                     menuItem.PrefixChar = 'A';
                     menuItem.PrefixColor = 706;
@@ -143,7 +143,7 @@ internal static class CraftingListContextMenu
                 }
 
                 var menuItem = new MenuItem();
-                menuItem.Name = "Withdraw from Retainer";
+                menuItem.Name = ListsStrings.WithdrawFromRetainer;
                 menuItem.PrefixChar = 'A';
                 menuItem.PrefixColor = 706;
                 menuItem.OnClicked += clickedArgs => UI.BellPromptWindow.Restock(() => RetainerInfo.RestockFromRetainers(ItemId, amountToGet));
@@ -157,7 +157,7 @@ internal static class CraftingListContextMenu
 
             var subMenu = new MenuItem();
             subMenu.IsSubmenu = true;
-            subMenu.Name = "Artisan Crafting List";
+            subMenu.Name = ListsStrings.ArtisanCraftingList;
             subMenu.PrefixChar = 'A';
             subMenu.PrefixColor = 706;
 
@@ -172,14 +172,14 @@ internal static class CraftingListContextMenu
         var menuItems = new List<MenuItem>();
 
         var noSubs = new MenuItem();
-        noSubs.Name = "Without Sub-Crafts";
+        noSubs.Name = ListsStrings.WithoutSubCrafts;
         noSubs.PrefixChar = 'A';
         noSubs.PrefixColor = 706;
         noSubs.OnClicked += clickedArgs => CreateOutfitList(outfitName, listOfRecipes, false);
         menuItems.Add(noSubs);
 
         var withSubs = new MenuItem();
-        withSubs.Name = "With Sub-Crafts";
+        withSubs.Name = ListsStrings.WithSubCrafts;
         withSubs.PrefixChar = 'A';
         withSubs.PrefixColor = 706;
         withSubs.OnClicked += clickedArgs => CreateOutfitList(outfitName, listOfRecipes, true);
@@ -211,7 +211,7 @@ internal static class CraftingListContextMenu
         if (CraftingListUI.selectedList.ID == 0)
         {
             var menuItem = new MenuItem();
-            menuItem.Name = "Add to New Artisan Crafting List";
+            menuItem.Name = ListsStrings.AddToNewCraftingList;
             menuItem.PrefixChar = 'A';
             menuItem.PrefixColor = 706;
             menuItem.OnClicked += clickedArgs => AddToNewList(ItemId, craftTypeIndex);
@@ -220,7 +220,7 @@ internal static class CraftingListContextMenu
             if (ingredientsSubCraft)
             {
                 var menuItem2 = new MenuItem();
-                menuItem2.Name = "Add to New Artisan Crafting List (with Sub-crafts)";
+                menuItem2.Name = ListsStrings.AddToNewCraftingListWithSubcrafts;
                 menuItem2.PrefixChar = 'A';
                 menuItem2.PrefixColor = 706;
                 menuItem2.OnClicked += clickedArgs => AddToNewList(ItemId, craftTypeIndex, true);
@@ -231,7 +231,7 @@ internal static class CraftingListContextMenu
         else
         {
             var menuItem = new MenuItem();
-            menuItem.Name = "Add to Current Artisan Crafting List";
+            menuItem.Name = ListsStrings.AddToCurrentCraftingList;
             menuItem.PrefixChar = 'A';
             menuItem.PrefixColor = 706;
             menuItem.OnClicked += clickedArgs => AddToList(ItemId, craftTypeIndex);
@@ -240,7 +240,7 @@ internal static class CraftingListContextMenu
             if (ingredientsSubCraft)
             {
                 var menuItem2 = new MenuItem();
-                menuItem2.Name = "Add to Current Artisan Crafting List (with Sub-crafts)";
+                menuItem2.Name = ListsStrings.AddToCurrentCraftingListWithSubcrafts;
                 menuItem2.PrefixChar = 'A';
                 menuItem2.PrefixColor = 706;
                 menuItem2.OnClicked += clickedArgs => AddToList(ItemId, craftTypeIndex, true);

@@ -848,4 +848,34 @@ This will also adjust the ingredient table's remaining column and colour validat
   <data name="LessRequiredSubcraft" xml:space="preserve">
     <value>└ {0} uses {1}, you have {2} {0} so {3}x {4} less is required as a result.</value>
   </data>
+  <data name="ArtisanCraftingList" xml:space="preserve">
+    <value>Artisan Crafting List</value>
+  </data>
+  <data name="CreateCraftingListForOutfit" xml:space="preserve">
+    <value>Create Artisan Crafting List For Outfit</value>
+  </data>
+  <data name="WithoutSubCrafts" xml:space="preserve">
+    <value>Without Sub-Crafts</value>
+  </data>
+  <data name="WithSubCrafts" xml:space="preserve">
+    <value>With Sub-Crafts</value>
+  </data>
+  <data name="WithdrawFromRetainer" xml:space="preserve">
+    <value>Withdraw from Retainer</value>
+  </data>
+  <data name="AddToNewCraftingList" xml:space="preserve">
+    <value>Add to New Artisan Crafting List</value>
+  </data>
+  <data name="AddToNewCraftingListWithSubcrafts" xml:space="preserve">
+    <value>Add to New Artisan Crafting List (with Sub-crafts)</value>
+  </data>
+  <data name="AddToCurrentCraftingList" xml:space="preserve">
+    <value>Add to Current Artisan Crafting List</value>
+  </data>
+  <data name="AddToCurrentCraftingListWithSubcrafts" xml:space="preserve">
+    <value>Add to Current Artisan Crafting List (with Sub-crafts)</value>
+  </data>
+  <data name="RecipeOptions" xml:space="preserve">
+    <value>Recipe Options</value>
+  </data>
 </root>

@@ -130,7 +130,7 @@ public static class CraftingProcessor
         // we don't want any solvers running with broken gear
         if (RepairManager.GetMinEquippedPercent() == 0)
         {
-            SolverFailed?.Invoke(recipe, "You have broken gear");
+            SolverFailed?.Invoke(recipe, CraftingStrings.YouHaveBrokenGear);
             _activeSolver = null;
             ActiveSolver = new("");
             return;
@@ -149,7 +149,7 @@ public static class CraftingProcessor
             _activeSolver = autoSolver.CreateSolver(craft);
             if (_activeSolver is null)
             {
-                SolverFailed?.Invoke(recipe, "No active solver selected.");
+                SolverFailed?.Invoke(recipe, CraftingStrings.NoActiveSolverSelected);
                 return;
             }
             if (_activeSolver.GetType().FullName.Contains("Expert"))
@@ -167,7 +167,7 @@ public static class CraftingProcessor
             var validation = validator.Validate(craft);
             if (!validation)
             {
-                SolverFailed?.Invoke(recipe, "You have mismatched stats");
+                SolverFailed?.Invoke(recipe, CraftingStrings.YouHaveMismatchedStats);
                 _activeSolver = null;
                 ActiveSolver = new("");
                 return;

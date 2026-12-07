@@ -35,7 +35,7 @@ namespace Artisan.UI
                 }
 
                 ImGui.Dummy(new Vector2(0, 5f));
-                if (IconButtons.IconTextButton(Dalamud.Interface.FontAwesomeIcon.ExternalLinkAlt, "Edit Global Expert Solver Settings"))
+                if (IconButtons.IconTextButton(Dalamud.Interface.FontAwesomeIcon.ExternalLinkAlt, ExpertSolverStrings.EditGlobalExpertSolverSettings))
                 {
                     P.PluginUi.OpenWindow = OpenWindow.Main;
                 }
@@ -70,12 +70,12 @@ namespace Artisan.UI
 
         protected override string AddButtonTooltip()
         {
-            return "Add new profile";
+            return ExpertSolverStrings.AddNewProfile;
         }
 
         protected override string DeleteButtonTooltip()
         {
-            return "Permanently delete selected profile\r\n(hold Ctrl to confirm)";
+            return ExpertSolverStrings.PermanentlyDeleteSelectedProfile;
         }
 
         protected override bool Filtered(int idx)

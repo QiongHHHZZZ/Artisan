@@ -105,8 +105,16 @@ namespace Artisan.CraftingLists
             bool added = false; 
             for (uint i = minRow; i <= maxRow; i++)
             {
-                if (premadeCraftingLists.Any(x => x.ID == (int)(baseId + i)))
+                if (premadeCraftingLists.FirstOrDefault(x => x.ID == (int)(baseId + i)) is { } existing)
                 {
+                    // The name is generated, so re-run it through the localizer to pick up a language change.
+                    var localizedName = PremadeListLocalizer.Localize(existing.Name);
+                    if (existing.IsPremade && existing.Name != localizedName)
+                    {
+                        existing.Name = localizedName;
+                        added = true;
+                    }
+
                     Svc.Log.Debug($"Premade list for Studium Quest {i} already exists, skipping.");
                     continue;
                 }
@@ -120,7 +128,7 @@ namespace Artisan.CraftingLists
                     {
                         ID = (int)(baseId + i),
                         Locked = true,
-                        Name = $"{label} — {crafter}",
+                        Name = PremadeListLocalizer.Localize($"{label} — {crafter}"),
                         IsPremade = true
                     };
 

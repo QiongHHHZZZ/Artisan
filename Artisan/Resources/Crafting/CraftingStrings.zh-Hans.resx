@@ -303,4 +303,13 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>剩余时间</value>
   </data>
+  <data name="YouHaveBrokenGear" xml:space="preserve">
+    <value>装备耐久已损坏</value>
+  </data>
+  <data name="YouHaveMismatchedStats" xml:space="preserve">
+    <value>当前属性与制作需求不匹配</value>
+  </data>
+  <data name="NoActiveSolverSelected" xml:space="preserve">
+    <value>未选择可用求解器。</value>
+  </data>
 </root>

@@ -277,4 +277,16 @@ If you have low amounts of RAM, try not to change these settings. At least 2GB o
   <data name="ProgressOnlySolver" xml:space="preserve">
     <value>Progress Only Solver</value>
   </data>
+  <data name="RequiresLevelX" xml:space="preserve">
+    <value>Requires Level {0}</value>
+  </data>
+  <data name="NeedToUnlockManipulation" xml:space="preserve">
+    <value>You need to unlock Manipulation</value>
+  </data>
+  <data name="MacroNeedsBetterStats" xml:space="preserve">
+    <value>You do not meet the minimum stats for this macro</value>
+  </data>
+  <data name="RaphaelNeedsUnlockedAction" xml:space="preserve">
+    <value>Does not work before unlocking {0}. Please use {1}</value>
+  </data>
 </root>

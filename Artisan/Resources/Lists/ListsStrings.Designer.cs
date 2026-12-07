@@ -2367,5 +2367,105 @@ namespace Artisan.Resources.Lists {
                 return ResourceManager.GetString("YouHaveTurnedOffAllaganToolsIntegration", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Artisan Crafting List.
+        /// </summary>
+        internal static string ArtisanCraftingList {
+            get {
+                return ResourceManager.GetString("ArtisanCraftingList", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create Artisan Crafting List For Outfit.
+        /// </summary>
+        internal static string CreateCraftingListForOutfit {
+            get {
+                return ResourceManager.GetString("CreateCraftingListForOutfit", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Without Sub-Crafts.
+        /// </summary>
+        internal static string WithoutSubCrafts {
+            get {
+                return ResourceManager.GetString("WithoutSubCrafts", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With Sub-Crafts.
+        /// </summary>
+        internal static string WithSubCrafts {
+            get {
+                return ResourceManager.GetString("WithSubCrafts", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw from Retainer.
+        /// </summary>
+        internal static string WithdrawFromRetainer {
+            get {
+                return ResourceManager.GetString("WithdrawFromRetainer", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to New Artisan Crafting List.
+        /// </summary>
+        internal static string AddToNewCraftingList {
+            get {
+                return ResourceManager.GetString("AddToNewCraftingList", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to New Artisan Crafting List (with Sub-crafts).
+        /// </summary>
+        internal static string AddToNewCraftingListWithSubcrafts {
+            get {
+                return ResourceManager.GetString("AddToNewCraftingListWithSubcrafts", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to Current Artisan Crafting List.
+        /// </summary>
+        internal static string AddToCurrentCraftingList {
+            get {
+                return ResourceManager.GetString("AddToCurrentCraftingList", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to Current Artisan Crafting List (with Sub-crafts).
+        /// </summary>
+        internal static string AddToCurrentCraftingListWithSubcrafts {
+            get {
+                return ResourceManager.GetString("AddToCurrentCraftingListWithSubcrafts", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recipe Options.
+        /// </summary>
+        internal static string RecipeOptions {
+            get {
+                return ResourceManager.GetString("RecipeOptions", resourceCulture);
+            }
+        }
+
     }
 }

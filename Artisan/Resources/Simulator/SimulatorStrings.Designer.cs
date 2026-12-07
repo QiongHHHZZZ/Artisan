@@ -896,5 +896,285 @@ namespace Artisan.Resources.Simulator {
                 return ResourceManager.GetString("XXCP", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft failed due to durability.
+        /// </summary>
+        internal static string CraftFailedDurability {
+            get {
+                return ResourceManager.GetString("CraftFailedDurability", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft failed due to minimum quality not being met.
+        /// </summary>
+        internal static string CraftFailedMinQuality {
+            get {
+                return ResourceManager.GetString("CraftFailedMinQuality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed 1st quality breakpoint.
+        /// </summary>
+        internal static string CraftSucceededQ1 {
+            get {
+                return ResourceManager.GetString("CraftSucceededQ1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed 2nd quality breakpoint.
+        /// </summary>
+        internal static string CraftSucceededQ2 {
+            get {
+                return ResourceManager.GetString("CraftSucceededQ2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed 3rd quality breakpoint.
+        /// </summary>
+        internal static string CraftSucceededQ3 {
+            get {
+                return ResourceManager.GetString("CraftSucceededQ3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed with max quality.
+        /// </summary>
+        internal static string CraftSucceededMaxQuality {
+            get {
+                return ResourceManager.GetString("CraftSucceededMaxQuality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed without max quality.
+        /// </summary>
+        internal static string CraftSucceededSomeQuality {
+            get {
+                return ResourceManager.GetString("CraftSucceededSomeQuality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed, no quality required.
+        /// </summary>
+        internal static string CraftSucceededNoQualityReq {
+            get {
+                return ResourceManager.GetString("CraftSucceededNoQualityReq", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft has completed, quality required met.
+        /// </summary>
+        internal static string CraftSucceededMetQualityReq {
+            get {
+                return ResourceManager.GetString("CraftSucceededMetQualityReq", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Condition is not Good/Excellent or {0} is not active.
+        /// </summary>
+        internal static string CannotUseCondition {
+            get {
+                return ResourceManager.GetString("CannotUseCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have a {0} buff.
+        /// </summary>
+        internal static string CannotUseWasteNot {
+            get {
+                return ResourceManager.GetString("CannotUseWasteNot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are not on the first step of the craft.
+        /// </summary>
+        internal static string CannotUseFirstStep {
+            get {
+                return ResourceManager.GetString("CannotUseFirstStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have less than 10 {0} stacks.
+        /// </summary>
+        internal static string CannotUseInnerQuietStacks {
+            get {
+                return ResourceManager.GetString("CannotUseInnerQuietStacks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have 0 {0} stacks.
+        /// </summary>
+        internal static string CannotUseNoInnerQuiet {
+            get {
+                return ResourceManager.GetString("CannotUseNoInnerQuiet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft is expert.
+        /// </summary>
+        internal static string CannotUseExpertRecipe {
+            get {
+                return ResourceManager.GetString("CannotUseExpertRecipe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Craft is not 10 or more levels lower than your current level.
+        /// </summary>
+        internal static string CannotUseLevelNotLowEnough {
+            get {
+                return ResourceManager.GetString("CannotUseLevelNotLowEnough", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You haven't unlocked {0}.
+        /// </summary>
+        internal static string CannotUseManipulationLocked {
+            get {
+                return ResourceManager.GetString("CannotUseManipulationLocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have run out of Delineations.
+        /// </summary>
+        internal static string CannotUseOutOfDelineations {
+            get {
+                return ResourceManager.GetString("CannotUseOutOfDelineations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You already used {0} 3 times.
+        /// </summary>
+        internal static string CannotUseObservationLimit {
+            get {
+                return ResourceManager.GetString("CannotUseObservationLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are not a specialist.
+        /// </summary>
+        internal static string CannotUseNotSpecialist {
+            get {
+                return ResourceManager.GetString("CannotUseNotSpecialist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is no longer available for this craft.
+        /// </summary>
+        internal static string CannotUseHeartAndSoulUsed {
+            get {
+                return ResourceManager.GetString("CannotUseHeartAndSoulUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have already used {0}.
+        /// </summary>
+        internal static string CannotUseTrainedPerfectionUsed {
+            get {
+                return ResourceManager.GetString("CannotUseTrainedPerfectionUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} did not succeed.
+        /// </summary>
+        internal static string CannotUseHastyTouchFailed {
+            get {
+                return ResourceManager.GetString("CannotUseHastyTouchFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is no longer available for this craft.
+        /// </summary>
+        internal static string CannotUseQuickInnovationUsed {
+            get {
+                return ResourceManager.GetString("CannotUseQuickInnovationUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have an {0} buff.
+        /// </summary>
+        internal static string CannotUseInnovationBuff {
+            get {
+                return ResourceManager.GetString("CannotUseInnovationBuff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This craft cannot use {0}.
+        /// </summary>
+        internal static string CannotUseMaterialMiracleUnavailable {
+            get {
+                return ResourceManager.GetString("CannotUseMaterialMiracleUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already active.
+        /// </summary>
+        internal static string CannotUseMaterialMiracleActive {
+            get {
+                return ResourceManager.GetString("CannotUseMaterialMiracleActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no more {0} charges.
+        /// </summary>
+        internal static string CannotUseMaterialMiracleNoCharges {
+            get {
+                return ResourceManager.GetString("CannotUseMaterialMiracleNoCharges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This craft cannot use {0}.
+        /// </summary>
+        internal static string CannotUseSteadyHandUnavailable {
+            get {
+                return ResourceManager.GetString("CannotUseSteadyHandUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no more {0} charges.
+        /// </summary>
+        internal static string CannotUseSteadyHandNoCharges {
+            get {
+                return ResourceManager.GetString("CannotUseSteadyHandNoCharges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have not enough CP.
+        /// </summary>
+        internal static string CannotUseNotEnoughCP {
+            get {
+                return ResourceManager.GetString("CannotUseNotEnoughCP", resourceCulture);
+            }
+        }
+        
     }
 }

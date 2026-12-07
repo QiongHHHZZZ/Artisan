@@ -52,8 +52,11 @@ internal static partial class RelicToolPremadeLists
         {
             var subStep = LuminaSheets.RecipeSheet[def.RecipeId].CraftType.RowId;
             uint id = ToListId(def.Step, subStep);
-            if (premadeCraftingLists.Any(x => x.ID == id))
+            if (premadeCraftingLists.FirstOrDefault(x => x.ID == id) is { } existingList)
+            {
+                added |= Relocalize(existingList);
                 continue;
+            }
 
             if (!TryBuildList(def, id, out NewCraftingList? list) || list is null)
             {
@@ -68,25 +71,46 @@ internal static partial class RelicToolPremadeLists
         foreach (RelicWeaponPremadeEntry def in WeaponDefinitions)
         {
             uint id = ToListId(def.Step, AllClassesSlot);
-            if (premadeCraftingLists.Any(x => x.ID == id))
+            if (premadeCraftingLists.FirstOrDefault(x => x.ID == id) is { } existingList)
+            {
+                added |= Relocalize(existingList);
                 continue;
+            }
 
-            premadeCraftingLists.Add(BuildList(id, $"Relic Weapon — {StepLabel(def.Step)}", def.Recipes));
+            premadeCraftingLists.Add(BuildList(id, PremadeListLocalizer.Localize($"Relic Weapon — {StepLabel(def.Step)}"), def.Recipes));
             added = true;
         }
 
         foreach (RelicJobPremadeEntry def in JobDefinitions)
         {
             uint id = ToListId(def.Step, def.JobSlot);
-            if (premadeCraftingLists.Any(x => x.ID == id))
+            if (premadeCraftingLists.FirstOrDefault(x => x.ID == id) is { } existingList)
+            {
+                added |= Relocalize(existingList);
                 continue;
+            }
 
-            premadeCraftingLists.Add(BuildList(id, $"Relic Weapon — {StepLabel(def.Step)} — {def.Job}", [(def.RecipeId, def.Quantity)]));
+            premadeCraftingLists.Add(BuildList(id, PremadeListLocalizer.Localize($"Relic Weapon — {StepLabel(def.Step)} — {def.Job}"), [(def.RecipeId, def.Quantity)]));
             added = true;
         }
 
         if (added)
             Svc.Log.Information("[Artisan] Built relic-tool premade crafting lists.");
+    }
+
+    /// <summary>
+    /// Re-applies the localizer to an already cached list name, so a language change is picked up
+    /// without the list having to be deleted and rebuilt.
+    /// </summary>
+    private static bool Relocalize(NewCraftingList list)
+    {
+        var localizedName = PremadeListLocalizer.Localize(list.Name);
+        if (!list.IsPremade || list.Name == localizedName)
+            return false;
+
+        list.Name = localizedName;
+        list.Save();
+        return true;
     }
 
     public static bool TryGetListId(int stepOrdinal, uint craftTypeSlot, out uint listId)
@@ -150,7 +174,7 @@ internal static partial class RelicToolPremadeLists
         list = new NewCraftingList
         {
             ID = Convert.ToInt32(id),
-            Name = $"Relic Tool — {StepLabel(def.Step)} — {jobName}",
+            Name = PremadeListLocalizer.Localize($"Relic Tool — {StepLabel(def.Step)} — {jobName}"),
             IsPremade = true,
         };
         list.Locked = true;

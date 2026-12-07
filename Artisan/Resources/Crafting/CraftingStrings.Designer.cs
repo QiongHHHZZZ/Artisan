@@ -778,5 +778,35 @@ namespace Artisan.Resources.Crafting {
                 return ResourceManager.GetString("TimeLeft", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have broken gear.
+        /// </summary>
+        internal static string YouHaveBrokenGear {
+            get {
+                return ResourceManager.GetString("YouHaveBrokenGear", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have mismatched stats.
+        /// </summary>
+        internal static string YouHaveMismatchedStats {
+            get {
+                return ResourceManager.GetString("YouHaveMismatchedStats", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No active solver selected..
+        /// </summary>
+        internal static string NoActiveSolverSelected {
+            get {
+                return ResourceManager.GetString("NoActiveSolverSelected", resourceCulture);
+            }
+        }
+
     }
 }

@@ -15,7 +15,7 @@ public class ExpertSolverDefinition : ISolverDefinition
     public IEnumerable<ISolverDefinition.Desc> Flavours(CraftState craft)
     {
         if (craft.CraftExpert)
-            yield return new(this, 0, 0, SolversStrings.ExpertRecipeSolver, craft.StatLevel < 90 ? "Requires Level 90" : !craft.UnlockedManipulation ? "You need to unlock Manipulation" : "");
+            yield return new(this, 0, 0, SolversStrings.ExpertRecipeSolver, craft.StatLevel < 90 ? string.Format(SolversStrings.RequiresLevelX, 90) : !craft.UnlockedManipulation ? SolversStrings.NeedToUnlockManipulation : "");
     }
 
     public Solver Create(CraftState craft, int flavour) => new ExpertSolver();

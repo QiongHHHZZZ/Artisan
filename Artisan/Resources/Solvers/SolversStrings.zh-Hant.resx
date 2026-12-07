@@ -277,4 +277,16 @@
   <data name="ProgressOnlySolver" xml:space="preserve">
     <value>僅進展求解器</value>
   </data>
+  <data name="RequiresLevelX" xml:space="preserve">
+    <value>需要達到 {0} 級</value>
+  </data>
+  <data name="NeedToUnlockManipulation" xml:space="preserve">
+    <value>需要先解鎖「掌握儉約加工」。</value>
+  </data>
+  <data name="MacroNeedsBetterStats" xml:space="preserve">
+    <value>目前屬性未達到該巨集最低要求</value>
+  </data>
+  <data name="RaphaelNeedsUnlockedAction" xml:space="preserve">
+    <value>在解鎖{0}前不可用，請改用{1}。</value>
+  </data>
 </root>

@@ -303,4 +303,13 @@ To change Raphael solver usage, go to Settings &gt; Raphael Solver Settings.</va
   <data name="TimeLeft" xml:space="preserve">
     <value>Time left</value>
   </data>
+  <data name="YouHaveBrokenGear" xml:space="preserve">
+    <value>You have broken gear</value>
+  </data>
+  <data name="YouHaveMismatchedStats" xml:space="preserve">
+    <value>You have mismatched stats</value>
+  </data>
+  <data name="NoActiveSolverSelected" xml:space="preserve">
+    <value>No active solver selected.</value>
+  </data>
 </root>

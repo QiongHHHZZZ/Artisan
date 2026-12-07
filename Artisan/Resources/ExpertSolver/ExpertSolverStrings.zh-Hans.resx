@@ -490,4 +490,20 @@
   <data name="WhileTheSMuscleMemoryBuffIsActive" xml:space="preserve">
     <value>[s!MuscleMemory] 增益效果生效期间：</value>
   </data>
+  <data name="UseGlobalSettings" xml:space="preserve">
+    <value>使用全局设置</value>
+  </data>
+  <data name="EditGlobalExpertSolverSettings" xml:space="preserve">
+    <value>编辑全局专家求解器设置</value>
+  </data>
+  <data name="AddNewProfile" xml:space="preserve">
+    <value>新增配置档</value>
+  </data>
+  <data name="PermanentlyDeleteSelectedProfile" xml:space="preserve">
+    <value>永久删除所选配置档
+（按住 Ctrl 确认）</value>
+  </data>
+  <data name="CreateOrEditProfiles" xml:space="preserve">
+    <value>创建/编辑专家求解器配置档</value>
+  </data>
 </root>

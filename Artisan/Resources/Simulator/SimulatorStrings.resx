@@ -337,4 +337,97 @@
   <data name="SimulatorIntro" xml:space="preserve">
     <value>Try any recipe against a solver or macro without spending materials. Step through a single craft, or run it many times to see how reliably it finishes.</value>
   </data>
+  <data name="CraftFailedDurability" xml:space="preserve">
+    <value>Craft failed due to durability</value>
+  </data>
+  <data name="CraftFailedMinQuality" xml:space="preserve">
+    <value>Craft failed due to minimum quality not being met</value>
+  </data>
+  <data name="CraftSucceededQ1" xml:space="preserve">
+    <value>Craft has completed 1st quality breakpoint</value>
+  </data>
+  <data name="CraftSucceededQ2" xml:space="preserve">
+    <value>Craft has completed 2nd quality breakpoint</value>
+  </data>
+  <data name="CraftSucceededQ3" xml:space="preserve">
+    <value>Craft has completed 3rd quality breakpoint</value>
+  </data>
+  <data name="CraftSucceededMaxQuality" xml:space="preserve">
+    <value>Craft has completed with max quality</value>
+  </data>
+  <data name="CraftSucceededSomeQuality" xml:space="preserve">
+    <value>Craft has completed without max quality</value>
+  </data>
+  <data name="CraftSucceededNoQualityReq" xml:space="preserve">
+    <value>Craft has completed, no quality required</value>
+  </data>
+  <data name="CraftSucceededMetQualityReq" xml:space="preserve">
+    <value>Craft has completed, quality required met</value>
+  </data>
+  <data name="CannotUseCondition" xml:space="preserve">
+    <value>Condition is not Good/Excellent or {0} is not active</value>
+  </data>
+  <data name="CannotUseWasteNot" xml:space="preserve">
+    <value>You have a {0} buff</value>
+  </data>
+  <data name="CannotUseFirstStep" xml:space="preserve">
+    <value>You are not on the first step of the craft</value>
+  </data>
+  <data name="CannotUseInnerQuietStacks" xml:space="preserve">
+    <value>You have less than 10 {0} stacks</value>
+  </data>
+  <data name="CannotUseNoInnerQuiet" xml:space="preserve">
+    <value>You have 0 {0} stacks</value>
+  </data>
+  <data name="CannotUseExpertRecipe" xml:space="preserve">
+    <value>Craft is expert</value>
+  </data>
+  <data name="CannotUseLevelNotLowEnough" xml:space="preserve">
+    <value>Craft is not 10 or more levels lower than your current level</value>
+  </data>
+  <data name="CannotUseManipulationLocked" xml:space="preserve">
+    <value>You haven't unlocked {0}</value>
+  </data>
+  <data name="CannotUseOutOfDelineations" xml:space="preserve">
+    <value>You have run out of Delineations</value>
+  </data>
+  <data name="CannotUseObservationLimit" xml:space="preserve">
+    <value>You already used {0} 3 times</value>
+  </data>
+  <data name="CannotUseNotSpecialist" xml:space="preserve">
+    <value>You are not a specialist</value>
+  </data>
+  <data name="CannotUseHeartAndSoulUsed" xml:space="preserve">
+    <value>{0} is no longer available for this craft</value>
+  </data>
+  <data name="CannotUseTrainedPerfectionUsed" xml:space="preserve">
+    <value>You have already used {0}</value>
+  </data>
+  <data name="CannotUseHastyTouchFailed" xml:space="preserve">
+    <value>{0} did not succeed</value>
+  </data>
+  <data name="CannotUseQuickInnovationUsed" xml:space="preserve">
+    <value>{0} is no longer available for this craft</value>
+  </data>
+  <data name="CannotUseInnovationBuff" xml:space="preserve">
+    <value>You have an {0} buff</value>
+  </data>
+  <data name="CannotUseMaterialMiracleUnavailable" xml:space="preserve">
+    <value>This craft cannot use {0}</value>
+  </data>
+  <data name="CannotUseMaterialMiracleActive" xml:space="preserve">
+    <value>{0} is already active</value>
+  </data>
+  <data name="CannotUseMaterialMiracleNoCharges" xml:space="preserve">
+    <value>You have no more {0} charges</value>
+  </data>
+  <data name="CannotUseSteadyHandUnavailable" xml:space="preserve">
+    <value>This craft cannot use {0}</value>
+  </data>
+  <data name="CannotUseSteadyHandNoCharges" xml:space="preserve">
+    <value>You have no more {0} charges</value>
+  </data>
+  <data name="CannotUseNotEnoughCP" xml:space="preserve">
+    <value>You have not enough CP</value>
+  </data>
 </root>

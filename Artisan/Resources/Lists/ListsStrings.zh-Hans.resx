@@ -848,4 +848,34 @@
   <data name="LessRequiredSubcraft" xml:space="preserve">
     <value>└ {0} 需要使用 {1},你持有 {2} 个 {0},因此 {4} 的所需数量减少 {3}。</value>
   </data>
+  <data name="ArtisanCraftingList" xml:space="preserve">
+    <value>Artisan 制作清单</value>
+  </data>
+  <data name="CreateCraftingListForOutfit" xml:space="preserve">
+    <value>为套装创建 Artisan 制作清单</value>
+  </data>
+  <data name="WithoutSubCrafts" xml:space="preserve">
+    <value>不含子配方</value>
+  </data>
+  <data name="WithSubCrafts" xml:space="preserve">
+    <value>包含子配方</value>
+  </data>
+  <data name="WithdrawFromRetainer" xml:space="preserve">
+    <value>从雇员提取</value>
+  </data>
+  <data name="AddToNewCraftingList" xml:space="preserve">
+    <value>添加到新 Artisan 制作清单</value>
+  </data>
+  <data name="AddToNewCraftingListWithSubcrafts" xml:space="preserve">
+    <value>添加到新 Artisan 制作清单（含子配方）</value>
+  </data>
+  <data name="AddToCurrentCraftingList" xml:space="preserve">
+    <value>添加到当前 Artisan 制作清单</value>
+  </data>
+  <data name="AddToCurrentCraftingListWithSubcrafts" xml:space="preserve">
+    <value>添加到当前 Artisan 制作清单（含子配方）</value>
+  </data>
+  <data name="RecipeOptions" xml:space="preserve">
+    <value>配方选项</value>
+  </data>
 </root>

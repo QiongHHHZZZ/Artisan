@@ -490,4 +490,20 @@
   <data name="WhileTheSMuscleMemoryBuffIsActive" xml:space="preserve">
     <value>While the [s!MuscleMemory] buff is active:</value>
   </data>
+  <data name="UseGlobalSettings" xml:space="preserve">
+    <value>Use Global Settings</value>
+  </data>
+  <data name="EditGlobalExpertSolverSettings" xml:space="preserve">
+    <value>Edit Global Expert Solver Settings</value>
+  </data>
+  <data name="AddNewProfile" xml:space="preserve">
+    <value>Add new profile</value>
+  </data>
+  <data name="PermanentlyDeleteSelectedProfile" xml:space="preserve">
+    <value>Permanently delete selected profile
+(hold Ctrl to confirm)</value>
+  </data>
+  <data name="CreateOrEditProfiles" xml:space="preserve">
+    <value>Create/Edit Expert Solver Profiles</value>
+  </data>
 </root>

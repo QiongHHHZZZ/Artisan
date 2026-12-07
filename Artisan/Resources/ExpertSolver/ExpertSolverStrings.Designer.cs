@@ -1355,5 +1355,55 @@ namespace Artisan.Resources.ExpertSolver {
                 return ResourceManager.GetString("WhileTheSMuscleMemoryBuffIsActive", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Global Settings.
+        /// </summary>
+        internal static string UseGlobalSettings {
+            get {
+                return ResourceManager.GetString("UseGlobalSettings", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit Global Expert Solver Settings.
+        /// </summary>
+        internal static string EditGlobalExpertSolverSettings {
+            get {
+                return ResourceManager.GetString("EditGlobalExpertSolverSettings", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add new profile.
+        /// </summary>
+        internal static string AddNewProfile {
+            get {
+                return ResourceManager.GetString("AddNewProfile", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Permanently delete selected profile (hold Ctrl to confirm).
+        /// </summary>
+        internal static string PermanentlyDeleteSelectedProfile {
+            get {
+                return ResourceManager.GetString("PermanentlyDeleteSelectedProfile", resourceCulture);
+            }
+        }
+
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create/Edit Expert Solver Profiles.
+        /// </summary>
+        internal static string CreateOrEditProfiles {
+            get {
+                return ResourceManager.GetString("CreateOrEditProfiles", resourceCulture);
+            }
+        }
+
     }
 }
