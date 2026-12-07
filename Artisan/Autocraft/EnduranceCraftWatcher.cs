@@ -1,9 +1,9 @@
-﻿using Artisan.CraftingLists;
+﻿using Artisan.RawInformation;
+using Artisan.CraftingLists;
 using Artisan.CraftingLogic;
 using Artisan.GameInterop;
 using Artisan.Sounds;
 using Dalamud.Game.Chat;
-using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -29,25 +29,20 @@ namespace Artisan.Autocraft
         {
             if (handler.LogKind == XivChatType.Crafting && handler.SourceKind == XivChatRelationKind.LocalPlayer && Crafting.CurState == Crafting.State.WaitFinish)
             {
-                if (handler.Message.Payloads.Any(x => x.Type == PayloadType.Item))
+                var item = handler.Message.Payloads.FirstOrDefault(x => x.Type == PayloadType.Item) as ItemPayload;
+                if (item is not null && LuminaSheets.Sheet<Item>().GetRow(item.Item.RowId).CanBeHq &&
+                    Endurance.Enable && P.Config.EnduranceStopNQ && !item.IsHQ)
                 {
-                    var item = (ItemPayload)handler.Message.Payloads.First(x => x.Type == PayloadType.Item);
-                    if (Svc.Data.Excel.GetSheet<Item>().GetRow(item.Item.RowId).CanBeHq)
+                    if (Crafting.CurCraft is not null)
                     {
-                        if (Endurance.Enable && P.Config.EnduranceStopNQ && !item.IsHQ)
-                        {
-                            if (Crafting.CurCraft is not null)
-                            {
-                                var config = P.Config.RecipeConfigs.GetValueOrDefault(Crafting.CurCraft.Recipe.RowId) ?? new();
-                                if (config.CurrentSolverType.Contains("Progress"))
-                                    return;
-                            }
-                            Endurance.ToggleEndurance(false);
-                            var msg = global::Artisan.UI.L10n.Tr("You crafted a non-HQ item. Disabling Endurance.");
-                            Svc.Toasts.ShowError(msg);
-                            DuoLog.Error(msg);
-                        }
+                        var config = P.Config.RecipeConfigs.GetValueOrDefault(Crafting.CurCraft.Recipe.RowId) ?? new();
+                        if (config.CurrentSolverType.Contains("Progress"))
+                            return;
                     }
+
+                    Endurance.ToggleEndurance(false);
+                    Svc.Toasts.ShowError(EnduranceStrings.YouCraftedANonHQItemDisabling);
+                    DuoLog.Error(EnduranceStrings.YouCraftedANonHQItemDisabling);
                 }
             }
         }
@@ -82,16 +77,14 @@ namespace Artisan.Autocraft
                 if (cancelled)
                 {
                     Endurance.ToggleEndurance(false);
-                    var msg = global::Artisan.UI.L10n.Tr("You've cancelled a craft. Disabling Endurance.");
-                    Svc.Toasts.ShowError(msg);
-                    DuoLog.Error(msg);
+                    Svc.Toasts.ShowError(EnduranceStrings.YouveCancelledACraftDisablingEndurance);
+                    DuoLog.Error(EnduranceStrings.YouveCancelledACraftDisablingEndurance);
                 }
                 else if (finalStep.Progress < craft.CraftProgress && P.Config.EnduranceStopFail)
                 {
                     Endurance.ToggleEndurance(false);
-                    var msg = global::Artisan.UI.L10n.Tr("You failed a craft. Disabling Endurance.");
-                    Svc.Toasts.ShowError(msg);
-                    DuoLog.Error(msg);
+                    Svc.Toasts.ShowError(EnduranceStrings.YouFailedACraftDisablingEndurance);
+                    DuoLog.Error(EnduranceStrings.YouFailedACraftDisablingEndurance);
                 }
                 else if (P.Config.CraftingX && P.Config.CraftX > 0)
                 {
@@ -127,4 +120,3 @@ namespace Artisan.Autocraft
         }
     }
 }
-

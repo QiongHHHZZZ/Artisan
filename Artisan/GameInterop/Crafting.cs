@@ -90,7 +90,7 @@ public static unsafe class Crafting
     public static CraftState BuildCraftStateForRecipe(CharacterStats stats, Job job, Recipe recipe)
     {
         stats.Level = stats.Level == default ? CharacterInfo.JobLevel(job) : stats.Level;
-        var lt = recipe.Number == 0 && stats.Level < 100 ? Svc.Data.GetExcelSheet<RecipeLevelTable>().First(x => x.ClassJobLevel == stats.Level) : recipe.RecipeLevelTable.Value;
+        var lt = recipe.Number == 0 && stats.Level < 100 ? LuminaSheets.Sheet<RecipeLevelTable>().First(x => x.ClassJobLevel == stats.Level) : recipe.RecipeLevelTable.Value;
         bool recipeHasExtraAction = recipe.MissionHasExtraAction(out var act);
         var res = new CraftState()
         {
@@ -126,9 +126,8 @@ public static unsafe class Crafting
             LevelTable = lt,
         };
 
-        var normalExpertConditions = ConditionFlags.Normal | ConditionFlags.Good | ConditionFlags.Excellent | ConditionFlags.Poor;
-        if (res.CraftExpert && res.ConditionFlags == normalExpertConditions)
-            res.CraftExpert = false;
+        if ((ushort)res.ConditionFlags == 15 && res.CraftExpert)
+            res.CraftExpert = false; // patch for recipes that are marked as expert but have all normal conditions, SE bug
 
         if (res.CraftCollectible)
         {
@@ -404,7 +403,7 @@ public static unsafe class Crafting
                     else
                     {
                         if (EzThrottler.Throttle("CLIWarning", TimeSpan.FromSeconds(10)))
-                            DuoLog.Warning(global::Artisan.UI.L10n.Tr("Raphael CLI not found. Please check your anti-virus and ensure 'raphael-cli.bin' is whitelisted and re-install Artisan. Crafting will not start."));
+                            DuoLog.Warning(CraftingStrings.RaphaelCLINotFoundPleaseCheckYour);
 
                         return State.InvalidState;
                     }
@@ -651,18 +650,6 @@ public static unsafe class Crafting
         }
     }
 
-    private unsafe static int CarefulObservationCharges()
-    {
-        try
-        {
-            return (int)ActionManager.Instance()->GetCurrentCharges(100395);
-        }
-        catch
-        {
-            return 0;
-        }
-    }
-
     private static StepState BuildStepState(AddonSynthesis* synthWindow, StepState? predictedStep, CraftState craft)
     {
         var ret = new StepState();
@@ -731,7 +718,7 @@ public static unsafe class Crafting
                     Svc.Log.Debug($"Starting craft: recipe #{startPayload->RecipeId}, initial quality {startPayload->StartingQuality}, u8={startPayload->u8}");
                     if (CurRecipe != null)
                         Svc.Log.Error($"Unexpected non-null recipe when receiving {*payload} message");
-                    CurRecipe = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Recipe>()?.GetRow(startPayload->RecipeId);
+                    CurRecipe = LuminaSheets.Sheet<Lumina.Excel.Sheets.Recipe>()?.GetRow(startPayload->RecipeId);
                     if (CurRecipe == null)
                         Svc.Log.Error($"Failed to find recipe #{startPayload->RecipeId}");
 
@@ -829,7 +816,7 @@ public static unsafe class Crafting
                     Svc.Log.Debug($"Starting quicksynth: recipe #{quickSynthPayload->RecipeId}, count {quickSynthPayload->MaxCount}");
                     if (CurRecipe != null)
                         Svc.Log.Error($"Unexpected non-null recipe when receiving {*payload} message");
-                    CurRecipe = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Recipe>()?.GetRow(quickSynthPayload->RecipeId);
+                    CurRecipe = LuminaSheets.Sheet<Lumina.Excel.Sheets.Recipe>()?.GetRow(quickSynthPayload->RecipeId);
                     if (CurRecipe == null)
                         Svc.Log.Error($"Failed to find recipe #{quickSynthPayload->RecipeId}");
                     break;

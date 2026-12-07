@@ -1,5 +1,4 @@
 ﻿using Artisan.RawInformation;
-using Artisan.UI;
 using ECommons.DalamudServices;
 using Lumina.Excel.Sheets;
 using LuminaSupplemental.Excel.Model;
@@ -17,7 +16,6 @@ namespace Artisan.CraftingLists
 {
     internal class PremadeLists
     {
-        public ListFolders? PremadesUI;
         public List<QuestRequiredItem> RequiredItems
         {
             get
@@ -34,7 +32,7 @@ namespace Artisan.CraftingLists
             {
                 TryLoadFromFile();
                 bool needToUpdate = false;
-                foreach (var questCats in Svc.Data.GetExcelSheet<Quest>().Where(x => x.JournalGenre.RowId is >= 165 and <= 172).GroupBy(x => x.JournalGenre.RowId).OrderBy(x => x.Key))
+                foreach (var questCats in LuminaSheets.Sheet<Quest>().Where(x => x.JournalGenre.RowId is >= 165 and <= 172).GroupBy(x => x.JournalGenre.RowId).OrderBy(x => x.Key))
                 {
                     foreach (var quest in questCats.OrderBy(x => x.ClassJobLevel.First()))
                     {
@@ -54,7 +52,7 @@ namespace Artisan.CraftingLists
                         var list = new NewCraftingList();
                         list.ID = (int)quest.RowId;
                         list.Locked = true;
-                        list.Name = $"{questCats.First().JournalGenre.Value.Name} - {quest.Name} - 等级 {quest.ClassJobLevel.First():00}";
+                        list.Name = $"{questCats.First().JournalGenre.Value.Name} — {quest.Name}  — Lv.{quest.ClassJobLevel.First().ToString("00")}";
                         list.IsPremade = true;
 
                         foreach (var reqItem in reqItems)
@@ -98,34 +96,22 @@ namespace Artisan.CraftingLists
                 PremadeCraftingLists.Clear();
                 PremadeCraftingLists.AddRange(classQuests);
                 PremadeCraftingLists.AddRange(others);
-                PremadesUI = new(PremadeCraftingLists, true);
             });
         }
 
         private bool BuildOtherClassLists(List<NewCraftingList> premadeCraftingLists, uint minRow, uint maxRow, string label)
         {
             uint baseId = 800_000;
-            bool added = false;
+            bool added = false; 
             for (uint i = minRow; i <= maxRow; i++)
             {
-                var existingList = premadeCraftingLists.FirstOrDefault(x => x.ID == (int)(baseId + i));
-                if (existingList != null)
+                if (premadeCraftingLists.Any(x => x.ID == (int)(baseId + i)))
                 {
-                    if (existingList.IsPremade && existingList.Name?.StartsWith($"{label} — ", StringComparison.Ordinal) == true)
-                    {
-                        var translatedName = L10n.TranslateDeliveryListName(existingList.Name);
-                        if (existingList.Name != translatedName)
-                        {
-                            existingList.Name = translatedName;
-                            added = true;
-                        }
-                    }
-
                     Svc.Log.Debug($"Premade list for Studium Quest {i} already exists, skipping.");
                     continue;
                 }
 
-                var rowFound = Svc.Data.GetExcelSheet<RecipeNotebookList>().TryGetRow(i, out var recipes);
+                var rowFound = LuminaSheets.Sheet<RecipeNotebookList>().TryGetRow(i, out var recipes);
 
                 if (rowFound)
                 {
@@ -134,7 +120,7 @@ namespace Artisan.CraftingLists
                     {
                         ID = (int)(baseId + i),
                         Locked = true,
-                        Name = L10n.TranslateDeliveryListName($"{label} — {crafter}"),
+                        Name = $"{label} — {crafter}",
                         IsPremade = true
                     };
 

@@ -10,7 +10,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 
 namespace Artisan
 {
@@ -39,17 +38,11 @@ namespace Artisan
         public int? TempMinimumStepsBeforeMiracle = null;
         public int StandardMMUses => TempMaxMaterialMiracles ?? MaxMaterialMiracles;
         public int StandardMMSteps => TempMinimumStepsBeforeMiracle ?? MinimumStepsBeforeMiracle;
-
-        public bool DisableFailurePrediction = false;
         public int MaxPercentage = 100;
         public bool UseTricksGood = false;
         public int MaxIQPrepTouch = 10;
-        public bool LowStatsMode = false;
         public bool UseTricksExcellent = false;
         public bool UseSpecialist = false;
-        public bool ShowEHQ = true;
-        public int CurrentSimulated = 0;
-        public bool UseSimulatedStartingQuality = false;
         public bool DisableHighlightedAction = false;
         public bool AcknowledgeExpertSettings = false;
         //public bool UseNativeButtons = true;
@@ -57,7 +50,6 @@ namespace Artisan
         public ExpertSolverSettings ExpertSolverConfig = new(); // the global expert profile/settings
         public ExpertSolverProfiles ExpertSolverProfiles = new(); // handles all expert profiles, including the global one
         public MacroSolverSettings MacroSolverConfig = new();
-        public ScriptSolverSettings ScriptSolverConfig = new();
 
         public Dictionary<uint, RecipeConfig> RecipeConfigs = new();
 
@@ -74,7 +66,18 @@ namespace Artisan
         public bool DisableEnduranceNoRepair = false;
         public bool DisableListsNoRepair = false;
         public bool QuickSynthMode = false;
+        /// <summary>How strongly the hotbar highlight animates: 0 is a still frame, 1 the standard, up to 4.</summary>
+        public float HighlightIntensity = 1f;
         public bool DisableToasts = false;
+        /// <summary>Where the recommendation toast sits: the middle of its top edge, as a fraction of the screen.</summary>
+        public System.Numerics.Vector2 ToastAnchor = new(0.5f, 0.18f);
+        /// <summary>How many seconds the recommendation toast stays on screen.</summary>
+        public float ToastDuration = 2.2f;
+        /// <summary>The size the list editor was last left at, before UI scaling. New editors open at it.</summary>
+        public System.Numerics.Vector2 ListEditorSize = new(1000, 600);
+
+        /// <summary>Language code for Artisan's own text. Empty follows Dalamud's UI language.</summary>
+        public string Language = string.Empty;
         public bool ShowOnlyCraftable = false;
         public bool ShowOnlyCraftableRetainers = false;
         public bool Materia = false;
@@ -94,8 +97,12 @@ namespace Artisan
 
         public bool MaxQuantityMode = false;
         public bool HideQuestHelper = false;
-        public bool DisableTheme = true;
-        public bool UseChineseUI = true;
+        /// <summary>The accent colour of Artisan's theme; one of <see cref="UI.Theme.AccentPresets"/> unless edited by hand.</summary>
+        public System.Numerics.Vector4 AccentColor = new(1f, 0.451f, 0.345f, 1f); // coral #FF7358
+        /// <summary>Use the light palette of Artisan's theme instead of the dark one.</summary>
+        public bool LightMode = false;
+        /// <summary>How tightly Artisan's windows are laid out.</summary>
+        public UI.UiSpacing UiSpacing = UI.UiSpacing.Comfortable;
         public bool RequestToStopDuty = false;
         public bool RequestToResumeDuty = false;
         public int RequestToResumeDelay = 5;
@@ -122,17 +129,16 @@ namespace Artisan
 
         public bool DefaultListMateria = false;
         public bool DefaultListSkip = false;
-        public bool DefaultListSkipLiteral = false;
         public bool DefaultListRepair = false;
         public int DefaultListRepairPercent = 50;
         public bool DefaultListQuickSynth = false;
         public bool DefaultAdjustQuantities = true;
         public bool ResetTimesToAdd = false;
+        public bool ListProgressBarsFinishedOnly = false;
         public bool SkipMacroStepIfUnable = false;
         public bool DisableAllaganTools = false;
         public bool DisableMacroArtisanRecommendation = false;
         public bool UseQualityStarter = false;
-        public bool ShowMacroAssignResults = false;
         public bool HideContextMenus = false;
         public int ContextMenuLoops = 1;
         public float ListCraftThrottle2 = 1f;
@@ -147,10 +153,13 @@ namespace Artisan
         public bool DefaultHideGatherLocationColumn = false;
         public bool DefaultHideIdColumn = false;
 
+        /// <summary>Show the list editor's ingredients as the classic table rather than grouped cards.</summary>
+        public bool IngredientsTableView = false;
+        /// <summary>Show only the header and status card in the window shown while crafting.</summary>
+        public bool CraftingWindowCompact = false;
+
         public bool DefaultColourValidation = false;
         public bool DefaultHQCrafts = false;
-
-        public int ListOpacity = 100;
 
         public bool UseUniversalis = false;
         public bool UniversalisOnDemand = false;
@@ -173,13 +182,13 @@ namespace Artisan
         public float SimulatorActionSize = 40f;
         public bool SimulatorHoverMode = true;
         public bool HideRecipeWindowSimulator = false;
+        public bool CompactMiniMenu = false;
+        /// <summary>The <see cref="UI.PatchNotesWindow.NotesId"/> of the newest patch notes read; the pop-up shows when it isn't the newest listed.</summary>
+        public string PatchNotesSeen = string.Empty;
         public bool DisableSimulatorActionTooltips = false;
 
         public bool ReplaceSearch = true;
-        public bool UsingDiscordHooks;
-        public string? DiscordWebhookUrl;
         public RaphaelSolverSettings RaphaelSolverConfig = new();
-        public ConcurrentDictionary<string, MacroSolverSettings.Macro> RaphaelSolverCacheV4 = [];
         public ConcurrentDictionary<string, MacroSolverSettings.Macro> RaphaelSolverCacheV5 = [];
         public bool RaphaelV5Converted = false;
         public bool ShowLevelingRecipeProgress = true;
@@ -215,25 +224,18 @@ namespace Artisan
         public static Configuration Load()
         {
             var fallback = Svc.PluginInterface.GetPluginConfig() as Configuration ?? new();
-            var configPath = Svc.PluginInterface.ConfigFile.FullName;
 
-            if (!File.Exists(configPath))
+            // Fresh install: nothing to read yet, the file gets written on the first save.
+            if (!File.Exists(Svc.PluginInterface.ConfigFile.FullName))
             {
-                try
-                {
-                    Svc.PluginInterface.SavePluginConfig(fallback);
-                }
-                catch (Exception saveException)
-                {
-                    Svc.Log.Warning($"Config file was missing and could not be created at {configPath}: {saveException}");
-                }
-
+                // Nothing has changed for someone who has only just arrived
+                fallback.PatchNotesSeen = UI.PatchNotesWindow.NotesId;
                 return fallback;
             }
 
             try
             {
-                var contents = File.ReadAllText(configPath);
+                var contents = File.ReadAllText(Svc.PluginInterface.ConfigFile.FullName);
                 var json = JObject.Parse(contents);
                 var version = (int?)json["Version"] ?? 0;
                 ConvertConfig(json, version);
@@ -245,7 +247,7 @@ namespace Artisan
             }
             catch (Exception e)
             {
-                Svc.Log.Error($"Failed to load config from {configPath}: {e}");
+                Svc.Log.Error($"Failed to load config from {Svc.PluginInterface.ConfigFile.FullName}: {e}");
                 return fallback;
             }
         }

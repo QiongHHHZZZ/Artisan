@@ -1,4 +1,4 @@
-global using Player = ECommons.GameHelpers.Player;
+﻿global using Player = ECommons.GameHelpers.Player;
 using Artisan.Autocraft;
 using Artisan.ContextMenus;
 using Artisan.CraftingLists;
@@ -11,19 +11,15 @@ using Artisan.RawInformation.Character;
 using Artisan.UI;
 using Artisan.UI.KTK;
 using Artisan.Universalis;
-using AutoRetainerAPI;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Command;
-using Dalamud.Interface.Style;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using ECommons;
 using ECommons.Automation.LegacyTaskManager;
 using ECommons.DalamudServices;
-using ECommons.GameHelpers.LegacyPlayer;
 using ECommons.Logging;
 using KamiToolKit;
-using OtterGui.Classes;
 using PunishLib;
 using System;
 using System.Linq;
@@ -36,22 +32,21 @@ public unsafe class Artisan : IDalamudPlugin
     private const string commandName = "/artisan";
     internal static Artisan P = null!;
     internal PluginUI? PluginUi;
+    internal RecipeNoteIngredientSelector? IngredientSelector;
     internal WindowSystem ws;
     internal Configuration Config;
     internal CraftingWindow cw;
     internal RecipeInformation ri;
     internal TaskManager TM;
     internal TaskManager CTM;
-    internal TextureCache Icons;
+    internal UI.IconCache Icons;
     internal UniversalisClient UniversalsisClient;
     internal NativeCraftAll? NCA;
     internal NativeListButtons? NLB;
+    internal NativeActionHighlight? ActionHighlights;
     internal PremadeLists PremadeLists;
-    internal AutoRetainerApi? AutoRetainerAPI;
     internal AutoRetainerIPC? AutoRetainerIPC;
 
-    internal StyleModel Style;
-    internal bool StylePushed = false;
 
     public Artisan(IDalamudPluginInterface pluginInterface)
     {
@@ -62,7 +57,7 @@ public unsafe class Artisan : IDalamudPlugin
 
         LuminaSheets.Init();
         P.Config = Configuration.Load();
-        //P.Config.ScriptSolverConfig.Init();
+        Localization.Init();
 
         TM = new();
         CTM = new();
@@ -72,27 +67,26 @@ public unsafe class Artisan : IDalamudPlugin
 #endif
         ws = new();
         ri = new();
-        Icons = new(Svc.Data, Svc.Texture);
+        Icons = new(Svc.Texture);
         Config = P.Config;
         PluginUi = new();
         PremadeLists = new();
-        AutoRetainerAPI = new();
         AutoRetainerIPC = new();
 
         Svc.Commands.AddHandler(commandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "打开 Artisan 菜单。\n" +
-            "/artisan lists → 打开制作清单。\n" +
-            "/artisan lists <ID> → 按 ID 打开指定清单。\n" +
-            "/artisan lists <ID> start → 按 ID 启动指定清单。\n" +
-            "/artisan macros → 打开宏列表。\n" +
-            "/artisan macros <ID> → 按 ID 打开指定宏。\n" +
-            "/artisan endurance → 打开耐力模式。\n" +
-            "/artisan endurance start|stop → 启动或停止耐力模式。\n" +
-            "/artisan settings → 打开设置。\n" +
-            "/artisan workshops → 打开部队工房。\n" +
-            "/artisan builder → 打开清单构建。\n" +
-            "/artisan automode → 开启/关闭自动动作执行模式。",
+            HelpMessage = "Opens the Artisan menu.\n" +
+            "/artisan lists → Open Lists.\n" +
+            "/artisan lists <ID> → Opens specific list by ID.\n" +
+            "/artisan lists <ID> start → Starts specific list by ID.\n" +
+            "/artisan macros → Open Macros.\n" +
+            "/artisan macros <ID> → Opens specific macro by ID.\n" +
+            "/artisan repeat → Open Repeat Crafting.\n" +
+            "/artisan repeat start|stop → Starts or stops Repeat Crafting (also works as /artisan endurance).\n" +
+            "/artisan settings → Open Settings.\n" +
+            "/artisan workshops → Open FC Workshops.\n" +
+            "/artisan builder → Open List Builder.\n" +
+            "/artisan automode → Toggles Automatic Action Execution Mode on/off.",
             ShowInHelp = true,
         });
 
@@ -100,13 +94,21 @@ public unsafe class Artisan : IDalamudPlugin
         Svc.PluginInterface.UiBuilder.OpenConfigUi += DrawConfigUI;
         Svc.PluginInterface.UiBuilder.OpenMainUi += DrawConfigUI;
 
-        Style = StyleModel.Deserialize("DS1H4sIAAAAAAAACq1YS3PbNhD+Kx2ePR6AeJG+xXYbH+KOJ3bHbW60REusaFGlKOXhyX/v4rEACEqumlY+ECD32/cuFn7NquyCnpOz7Cm7eM1+zy5yvfnDPL+fZTP4at7MHVntyMi5MGTwBLJn+HqWLZB46Ygbx64C5kQv/nRo8xXQ3AhZZRdCv2jdhxdHxUeqrJO3Ftslb5l5u/Fa2rfEvP0LWBkBPQiSerF1Cg7wApBn2c5wOMv2juNn9/zieH09aP63g+Kqyr1mI91mHdj5mj3UX4bEG+b5yT0fzRPoNeF1s62e2np+EuCxWc+7z5cLr1SuuCBlkTvdqBCEKmaQxCHJeZmXnFKlgMHVsmnnEZ5IyXMiFUfjwt6yCHvDSitx1212m4gHV0QURY4saMEYl6Q4rsRl18/rPuCZQ+rFJxeARwyAJb5fVmD4NBaJEK3eL331UscuAgflOcY0J5zLUioHpHmhCC0lCuSBwU23r3sfF/0N0wKdoxcGFqHezYZmHypJIkgiSCJIalc8NEM7Utb6ErWlwngt9aUoFRWSB3wilRUl5SRwISUFvhJt9lvDrMgLIjgLzK66tq0228j0H+R3W693l1UfmUd9kqA79MKn9/2sB9lPI8hbofb073vdh1BbQYRgqKzfGbTfTWVqHmnMOcXUpI6BXhzGJjEQCNULmy4x9GpZz1a3Vb8KqaIDz4RPVGZin6dlZPKDSS29baAyRqYfzVGnr0ekaaowTbEw9MLjLnfD0GGT1unHSSlKr2lRyqLA2qU5ESovi6m+lkvqYiZ1/ygxyqrgjDKF8Yr2lp1pd4R7dokhvOBUQk37TCVKQbX4TMVtyuymruKWJCURVEofClYWbNpWCQfFifDwsWnYyXXS8ZxDOI+H0uLToPzrhKg3VV8N3amt1dP/t5goW/E85pg2pB8N8sd623yr3/dNOPYVstELg9cLA8zFCJKapQpEYkPVi9CMA/L/Uv8hrk1hmg9WKKMQXyIxnGFrm6i06MkhBHlIiQ8rI0xx4k/rsLWBsWpbTmmhqFIypcvUHTRgQ859V/bbKaPf1s/dbBcfD0R6NnCWwg/dS3lB4MfQMSrnCY9EK8qEw9uUl4YdHjRQRVFTuu5mq2a9uOvrfVOH0SDHqtXxMjDfi1RA/fyyGb7G5y5KdJg8EnTXdsOHZl1vQyJJQrlCQTDsEBi80HdhO+VwrEP48hwdTRp202yHbgGzhRfu03/UCA4gjglDd44mUT2D2i4UH9coSy8mfjEYN54NfbcOOIZnn15M7YqAH5rFEmdl3eJ8r0N5E9zH0fz71nQQyN+1/zSP6yR2A/l93dazoY6n5DdyiumWc91Xi+u+2zxU/aI+Jipq2QD5tdrfgO3t2P5jcqz9gLEXAEjgFHzcMJUgr5uXyDQsNSxZtCvX81s3r1qLOw0EztC3ORiEs4vssu9W9fqn2263HqpmncFF016PqklGjh1kjQ2NUyUJH08mcIk9gSrqn+jg0XFoqeqTrmDPwQv+PDEr6wl3oljaxcRSRTCyMc/lJJ/lAcnNhMr3WWZ+ES3exrXE+HJ2yNOrowkb97A2cExdXcrYjaFToVDfGSMqnCaDa0pi/vzNMyLG/wQEyzmzfhx7KAwJUn93Fz6v5shD8B+DRAG4Oh+QHYapovAd3/OEQzuiDSdE4c8wjJHh7iiBFFozvP3+NxT8RWGlEQAA")!;
-
         CraftingProcessor.Setup();
         ConsumableChecker.Init();
         Endurance.Init();
+        try
+        {
+            IngredientSelector = new RecipeNoteIngredientSelector(Svc.Hook, Svc.Log);
+        }
+        catch (Exception ex)
+        {
+            // The signature is build-specific; without it only item-selection ingredients are affected.
+            Svc.Log.Error(ex, "Failed to set up the RecipeNote ingredient selector.");
+        }
         IPC.IPC.Init();
         Feesh.Init();
+        VNavmesh.Init();
         RetainerInfo.Init();
         CraftingListContextMenu.Init();
         UniversalsisClient = new();
@@ -116,6 +118,9 @@ public unsafe class Artisan : IDalamudPlugin
         ws.AddWindow(RecipeWindowUI.AddCraftMenuWindow());
         ws.AddWindow(RecipeWindowUI.AddCosmicCraftMenuWindow());
         ws.AddWindow(new ProcessingWindow());
+        ws.AddWindow(new ListPreflightWindow());
+        ws.AddWindow(new BellPromptWindow());
+        ws.AddWindow(new PatchNotesWindow());
         ws.AddWindow(new QuestHelper());
         cw = new();
         ws.AddWindow(cw);
@@ -125,8 +130,8 @@ public unsafe class Artisan : IDalamudPlugin
         Svc.ClientState.Login += OnLogin;
         Svc.Condition.ConditionChange += Condition_ConditionChange;
 
-        PluginUi.OpenWindow = OpenWindow.Main;
-        Svc.Framework.RunOnFrameworkThread(() => { NCA = new(); NLB = new(); });
+        PluginUi.OpenWindow = OpenWindow.Main;  
+        Svc.Framework.RunOnFrameworkThread(() => { NCA = new(); NLB = new(); ActionHighlights = new(); });
         ConvertCraftingLists();
     }
 
@@ -135,7 +140,6 @@ public unsafe class Artisan : IDalamudPlugin
         Endurance.ToggleEndurance(false);
         CraftingListUI.Processing = false;
         RaphaelCache.CurrentCache = [];
-        P.PluginUi.RaphaelCacheUI.Table = null;
         Crafting.CurState = Crafting.State.InvalidState;
 
         Svc.Log.Debug($"Cleared out states due to logging in/out. Type: {type}, Code: {code}");
@@ -234,11 +238,6 @@ public unsafe class Artisan : IDalamudPlugin
         if (!Endurance.Enable)
             Endurance.DrawRecipeData();
 
-        if (CraftingListUI.Processing && !CraftingListFunctions.Paused)
-        {
-            CraftingListFunctions.ListEndTime -= framework.UpdateDelta;
-        }
-
         var raphFinishedTasks = RaphaelCache.Tasks
             .Where(x => x.Value.Task.IsCompleted || x.Value.Task.IsFaulted || x.Value.Task.IsCanceled)
             .ToList();
@@ -252,6 +251,9 @@ public unsafe class Artisan : IDalamudPlugin
     public void Dispose()
     {
         PluginUi.Dispose();
+        Localization.Dispose();
+        UI.AccentLogo.Dispose();
+        Icons?.Dispose();
 
         Svc.Commands.RemoveHandler(commandName);
         Svc.PluginInterface.UiBuilder.OpenConfigUi -= DrawConfigUI;
@@ -263,9 +265,7 @@ public unsafe class Artisan : IDalamudPlugin
         ws = null!;
 
         AutoRetainerIPC?.Dispose();
-        AutoRetainerAPI?.Dispose();
 
-        //Config.ScriptSolverConfig?.Dispose();
         EnduranceCraftWatcher.Dispose();
         PreCrafting.Dispose();
         CraftingProcessor.Dispose();
@@ -281,13 +281,18 @@ public unsafe class Artisan : IDalamudPlugin
         Svc.ClientState.Logout -= OnLogout;
         Svc.ClientState.Login -= OnLogin;
         Endurance.Dispose();
+        IngredientSelector?.Dispose();
         RetainerInfo.Dispose();
         IPC.IPC.Dispose();
         Feesh.Dispose();
+        BellPromptWindow.Cancel();
+        ListPreflightWindow.StopWatchingRestock();
 
         ECommonsMain.Dispose();
         NCA?.Dispose(true);
         NLB?.Dispose();
+        ActionHighlights?.Dispose();
+        ActionHighlights = null;
         KamiToolKitLibrary.Dispose();
         P = null!;
     }
@@ -337,19 +342,19 @@ public unsafe class Artisan : IDalamudPlugin
                         }
                         else
                         {
-                            DuoLog.Error(UI.L10n.Tr("List ID does not exist."));
+                            DuoLog.Error(CraftingStrings.ListIDDoesNotExist);
                             return;
                         }
                     }
                     else
                     {
-                        DuoLog.Error(UI.L10n.Tr("Unable to parse ID as a number."));
+                        DuoLog.Error(CraftingStrings.UnableToParseIDAsANumber);
                         return;
                     }
                 }
                 else
                 {
-                    DuoLog.Error(UI.L10n.Tr("Unable to open list whilst processing."));
+                    DuoLog.Error(CraftingStrings.UnableToOpenListWhilstProcessing);
                     return;
                 }
             }
@@ -368,40 +373,40 @@ public unsafe class Artisan : IDalamudPlugin
                         }
                         else
                         {
-                            DuoLog.Error(UI.L10n.Tr("Macro ID does not exist."));
+                            DuoLog.Error(CraftingStrings.MacroIDDoesNotExist);
                             return;
                         }
                     }
                     else
                     {
-                        DuoLog.Error(UI.L10n.Tr("Unable to parse ID as a number."));
+                        DuoLog.Error(CraftingStrings.UnableToParseIDAsANumber);
                         return;
                     }
                 }
                 else
                 {
-                    DuoLog.Error(UI.L10n.Tr("Unable to open edit macros whilst crafting."));
+                    DuoLog.Error(CraftingStrings.UnableToOpenEditMacrosWhilstCrafting);
                     return;
                 }
             }
 
-            if (firstArg.ToLower() == "endurance")
+            if (firstArg.ToLower() is "endurance" or "repeat")
             {
                 if (subcommands[1].ToLower() is "start")
                 {
                     if (CraftingListUI.Processing)
                     {
-                        DuoLog.Error(UI.L10n.Tr("Cannot start endurance whilst processing a list."));
+                        DuoLog.Error(CraftingStrings.CannotStartEnduranceWhilstProcessingAList);
                         return;
                     }
                     if (Endurance.RecipeID == 0)
                     {
-                        DuoLog.Error(UI.L10n.Tr("Cannot start endurance without setting a recipe."));
+                        DuoLog.Error(CraftingStrings.CannotStartEnduranceWithoutSettingARecipe);
                         return;
                     }
                     if (!CraftingListFunctions.HasItemsForRecipe(Endurance.RecipeID))
                     {
-                        DuoLog.Error(UI.L10n.Tr("Cannot start endurance as you do not possess all ingredients for your recipe in your inventory."));
+                        DuoLog.Error(CraftingStrings.CannotStartEnduranceAsYouDoNot);
                         return;
                     }
 
@@ -416,7 +421,7 @@ public unsafe class Artisan : IDalamudPlugin
                 {
                     if (!Endurance.Enable)
                     {
-                        DuoLog.Error(UI.L10n.Tr("Endurance is not running so cannot be stopped."));
+                        DuoLog.Error(CraftingStrings.EnduranceIsNotRunningSoCannotBe);
                         return;
                     }
                     if (Endurance.Enable)
@@ -428,11 +433,11 @@ public unsafe class Artisan : IDalamudPlugin
             }
         }
 
-        PluginUi.IsOpen = true;
+        PluginUi.IsOpen = !PluginUi.IsOpen;
         PluginUi.OpenWindow = firstArg.ToLower() switch
         {
             "lists" => OpenWindow.Lists,
-            "endurance" => OpenWindow.Endurance,
+            "endurance" or "repeat" => OpenWindow.Endurance,
             "settings" => OpenWindow.Main,
             "macros" => OpenWindow.Macro,
             "builder" => OpenWindow.SpecialList,
@@ -499,3 +504,4 @@ public unsafe class Artisan : IDalamudPlugin
         }
     }
 }
+

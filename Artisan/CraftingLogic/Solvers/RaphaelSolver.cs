@@ -27,6 +27,9 @@ namespace Artisan.CraftingLogic.Solvers
 {
     public class RaphaelSolverDefintion : ISolverDefinition
     {
+        /// <summary>The name other plugins know this solver by over IPC, whatever language the UI is in.</summary>
+        public const string EnglishName = "Raphael Recipe Solver";
+
         public Solver Create(CraftState craft, int flavour)
         {
             if (craft.StatLevel < 7)
@@ -41,20 +44,18 @@ namespace Artisan.CraftingLogic.Solvers
 
         public IEnumerable<ISolverDefinition.Desc> Flavours(CraftState craft)
         {
-            yield return new(this, 3, 2, $"Raphael Recipe Solver", craft.StatLevel < 7 ? $"Does not work before unlocking {Skills.MastersMend.NameOfAction()}. Please use Standard Recipe Solver" : "");
+            yield return new(this, 3, 2, SolversStrings.RaphaelRecipeSolver, craft.StatLevel < 7 ? $"Does not work before unlocking {Skills.MastersMend.NameOfAction()}. Please use Standard Recipe Solver" : "");
         }
 
         public IEnumerable<ISolverDefinition.Desc> Flavours()
         {
-            yield return new(this, 3, 2, $"Raphael Recipe Solver");
+            yield return new(this, 3, 2, SolversStrings.RaphaelRecipeSolver);
         }
     }
 
     internal static class RaphaelCache
     {
         internal static readonly ConcurrentDictionary<RaphaelOptions, RaphaelTaskInfo> Tasks = [];
-        [NonSerialized]
-        public static List<RaphaelSolutionConfig> TempConfigs = [];
 
         [NonSerialized]
         public const string RaphaelFileName = "RaphaelCache.dat";
@@ -132,7 +133,7 @@ namespace Artisan.CraftingLogic.Solvers
                         {
                             if (Tasks.TryRemove(key, out var t) && t.FromStartCraft && Crafting.CurState is Crafting.State.WaitStart)
                             {
-                                DuoLog.Error(L10n.Tr("Raphael has timed out or cancelled before a solution could be generated. Crafting will not start, please restart this craft."));
+                                DuoLog.Error(SolversStrings.RaphaelHasTimedOutOrCancelledBefore);
                                 Crafting.CurState = Crafting.State.InvalidState;
                             }
                         }
@@ -156,11 +157,11 @@ namespace Artisan.CraftingLogic.Solvers
                             {
                                 if (craft.StatLevel >= 65 && !craft.UnlockedManipulation)
                                 {
-                                    DuoLog.Error(L10n.Tr("Raphael was unable to solve this recipe. You haven't unlocked {0}. Go do your job quests then try again.", Skills.Manipulation.NameOfAction()));
+                                    DuoLog.Error(SolversStrings.RaphaelWasUnableToSolveThisRecipe);
                                 }
                                 else
                                 {
-                                    DuoLog.Error(L10n.Tr("Raphael was unable to solve this recipe. Please report this to the Discord with this line:\n\n{0}", process.StartInfo.Arguments));
+                                    DuoLog.Error(SolversStrings.RaphaelWasUnableToSolveThisRecipe2);
                                 }
                             }
 
@@ -252,7 +253,7 @@ namespace Artisan.CraftingLogic.Solvers
                         Svc.Log.Debug($"Skipping auto-switch for recipe {craft.Recipe.RowId} - Raphael solver not unlocked");
                         return;
                     }
-                    var nopt = CraftingProcessor.GetAvailableSolversForRecipe(craft, true).FirstOrNull(x => x.Name == $"Raphael Recipe Solver");
+                    var nopt = CraftingProcessor.GetAvailableSolversForRecipe(craft, true).FirstOrNull(x => x.Def is RaphaelSolverDefintion);
                     if (nopt is { } opt)
                     {
                         if (autoSwitchOk(craft.Recipe.RowId))
@@ -271,7 +272,7 @@ namespace Artisan.CraftingLogic.Solvers
                 {
                     var crafts = AllValidCrafts(key).ToList();
                     Svc.Log.Information($"Applying solver to {crafts.Count} recipes.");
-                    var nopt = CraftingProcessor.GetAvailableSolversForRecipe(craft, true).FirstOrNull(x => x.Name == $"Raphael Recipe Solver");
+                    var nopt = CraftingProcessor.GetAvailableSolversForRecipe(craft, true).FirstOrNull(x => x.Def is RaphaelSolverDefintion);
                     if (nopt is { } opt)
                     {
                         var config = P.Config.RecipeConfigs.GetValueOrDefault(craft.Recipe.RowId) ?? new();
@@ -404,7 +405,7 @@ namespace Artisan.CraftingLogic.Solvers
                 if (!hasSolution)
                 {
                     if (solverIsRaph)
-                        ImGuiEx.TextCentered(ImGuiColors.DalamudRed, L10n.Tr("No Raphael Solution Generated."));
+                        ImGuiEx.TextCentered(Theme.Readable(ImGuiColors.DalamudRed), SolversStrings.NoRaphaelSolutionGenerated);
                     if (P.Config.RaphaelSolverConfig.AutoGenerate && CraftingProcessor.GetAvailableSolversForRecipe(craft, true).Any() && (!craft.CraftExpert || (craft.CraftExpert && P.Config.RaphaelSolverConfig.GenerateOnExperts)))
                     {
                         Build(craft, curConfig);
@@ -424,7 +425,7 @@ namespace Artisan.CraftingLogic.Solvers
 
                 if (showReliability || showBackload || showSpecialist)
                 {
-                    ImGuiEx.Text(ImGuiColors.DalamudGrey, "Raphael 求解器设置");
+                    ImGuiEx.Text(Theme.Readable(ImGuiColors.DalamudGrey), CommonStrings.RaphaelSolverSettings);
                 }
                 else
                 {
@@ -433,21 +434,21 @@ namespace Artisan.CraftingLogic.Solvers
 
                 if (showReliability)
                 {
-                    ImGui.Checkbox($"确保 100% 可靠性##{keyStr}Reliability", ref P.Config.RaphaelSolverConfig.EnsureReliability);
-                    ImGuiComponents.HelpMarker("尝试寻找对每一步制作条件任意排列都可用的解法。极度消耗内存与 CPU，开启后不提供支持。");
+                    Widgets.ToggleSwitchLabeled(SolversStrings.Ensure100Reliability + $"##{keyStr}Reliability", ref P.Config.RaphaelSolverConfig.EnsureReliability);
+                    ImGuiComponents.HelpMarker(SolversStrings.TryToFindASolutionThatWorks);
                 }
                 if (showBackload)
                 {
-                    ImGui.Checkbox($"回填进度##{keyStr}Progress", ref P.Config.RaphaelSolverConfig.BackloadProgress);
-                    ImGuiComponents.HelpMarker($"寻找一种会先完成品质再开始进度的解法。适用于简单专家配方，否则 Malleable 状态可能过早结束。" );
+                    Widgets.ToggleSwitchLabeled(SolversStrings.BackloadProgress + $"##{keyStr}Progress", ref P.Config.RaphaelSolverConfig.BackloadProgress);
+                    ImGuiComponents.HelpMarker(SolversStrings.FindASolutionThatFinishesQualityBefore);
                 }
                 if (showSpecialist)
                 {
-                    P.PluginUi.ExpertSettingsUI.CheckboxWithIcons($"{keyStr}HS", ref P.Config.RaphaelSolverConfig.UseHeartAndSoul, "允许 [s!HeartAndSoul]");
-                    ImGuiComponents.HelpMarker($"生成的宏每次制作需要消耗 1 张能工巧匠图纸。");
+                    P.PluginUi.ExpertSettingsUI.CheckboxWithIcons($"{keyStr}HS", ref P.Config.RaphaelSolverConfig.UseHeartAndSoul, SolversStrings.AllowSHeartAndSoul);
+                    ImGuiComponents.HelpMarker(SolversStrings.TheGeneratedMacroWillRequireOneCrafters);
 
-                    P.PluginUi.ExpertSettingsUI.CheckboxWithIcons($"{keyStr}QI", ref P.Config.RaphaelSolverConfig.UseQuickInno, "允许 [s!QuickInnovation]");
-                    ImGuiComponents.HelpMarker($"生成的宏每次制作需要消耗 1 张能工巧匠图纸。");
+                    P.PluginUi.ExpertSettingsUI.CheckboxWithIcons($"{keyStr}QI", ref P.Config.RaphaelSolverConfig.UseQuickInno, SolversStrings.AllowSQuickInnovation);
+                    ImGuiComponents.HelpMarker(SolversStrings.TheGeneratedMacroWillRequireOneCrafters);
                 }
 
                 if (showReliability || showBackload || showSpecialist)
@@ -462,16 +463,17 @@ namespace Artisan.CraftingLogic.Solvers
                 {
                     if (!inProgress)
                     {
-                        string verb = hasSolution ? "重建" : "生成";
+                        string verb = hasSolution ? "Rebuild" : "Build";
 
-                        if (ImGui.Button($"{verb} Raphael 解法", new Vector2(ImGui.GetContentRegionAvail().X, 25f.Scale())))
+                        if (ImGui.Button(string.Format(SolversStrings.XRaphaelSolution, verb), new Vector2(ImGui.GetContentRegionAvail().X, 25f.Scale())))
                         {
                             Build(craft, curConfig);
                         }
+
                     }
                     else
                     {
-                        if (ImGui.Button("取消 Raphael 生成", new Vector2(ImGui.GetContentRegionAvail().X, 25f.Scale())))
+                        if (ImGui.Button(CommonStrings.CancelRaphaelGeneration, new Vector2(ImGui.GetContentRegionAvail().X, 25f.Scale())))
                         {
                             Tasks.TryRemove(opts, out var task);
                             task.Cancellation.Cancel();
@@ -482,18 +484,18 @@ namespace Artisan.CraftingLogic.Solvers
                 if (curConfig.EnsureReliability && ImGui.IsItemHovered())
                 {
                     ImGui.BeginTooltip();
-                    ImGui.Text("已启用‘确保 100% 可靠性’，这会非常消耗 CPU 和内存。\n因此若出现问题将不提供支持。");
+                    ImGui.Text(SolversStrings.Ensure100ReliabilityIsEnabledWhichIs);
                     ImGui.EndTooltip();
                 }
 
                 if (curConfig.UseHeartAndSoul || curConfig.UseQuickInno)
                 {
-                    ImGuiEx.Text(ImGuiColors.DalamudYellow, "已启用专家动作，这会明显降低求解速度。");
+                    ImGuiEx.Text(Theme.Readable(ImGuiColors.DalamudYellow), SolversStrings.SpecialistActionsAreEnabledThisCanSlow);
                 }
 
                 if (inProgress)
                 {
-                    ImGuiEx.TextCentered("生成中...");
+                    ImGuiEx.TextCentered(SolversStrings.Generating);
                 }
 
                 ImGui.Dummy(new Vector2(0, 2f));
@@ -542,7 +544,6 @@ namespace Artisan.CraftingLogic.Solvers
             {
                 Svc.Log.Info($"Loaded existing Raphael cache from file ({v6cache.Keys.Count} entries)");
                 CurrentCache = v6cache;
-                P.PluginUi?.RaphaelCacheUI.Table = null;
             }
             else if (!config.RaphaelSolverCacheV5.IsEmpty && !config.RaphaelV5Converted)
             {
@@ -594,7 +595,6 @@ namespace Artisan.CraftingLogic.Solvers
                     Directory.CreateDirectory(root);
 
                 File.WriteAllText(file.FullName, json);
-                P.PluginUi.RaphaelCacheUI.Table = null;
             }
             catch (Exception e)
             {
@@ -742,8 +742,6 @@ namespace Artisan.CraftingLogic.Solvers
         public bool BackloadProgress = true;
         public bool UseHeartAndSoul = false;
         public bool UseQuickInno = false;
-
-        public bool ExactCraftsmanship = false;
         public bool AutoGenerate = false;
         public bool AutoSwitch = false;
         public bool AutoSwitchOnAll = false;
@@ -766,80 +764,83 @@ namespace Artisan.CraftingLogic.Solvers
                 string ConditionString = LuminaSheets.AddonSheet[215].Text.ToString();
 
                 ImGui.Dummy(new Vector2(0, 2f));
-                ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, L10n.Tr("Raphael settings can change the performance and system memory consumption. If you have low amounts of RAM try not to change settings, recommended minimum amount of RAM free is 2GB"));
+                ImGuiEx.TextWrapped(Theme.Readable(ImGuiColors.DalamudYellow), SolversStrings.RaphaelSettingsCanAffectYourPerformanceAnd);
 
                 ImGui.Indent();
 
                 ImGui.Dummy(new Vector2(0, 2f));
-                ImGui.TextWrapped(L10n.Tr("性能"));
+                SettingsSearch.Row(SolversStrings.Performance, heading: true);
+                ImGui.TextWrapped(SolversStrings.Performance);
                 ImGui.Dummy(new Vector2(0, 2f));
                 ImGui.Indent();
 
                 ImGui.PushItemWidth(250);
-                changed |= ImGui.SliderInt(L10n.Tr("最大线程数"), ref MaximumThreads, 0, Environment.ProcessorCount);
-                ImGuiComponents.HelpMarker(L10n.Tr("默认会尽可能使用全部资源，但在低端机器上你可能需要减少 CPU 使用量以换取速度。（0 = 全部）"));
+                SettingsSearch.Row(SolversStrings.MaximumThreads0ForAll);
+                changed |= ImGui.SliderInt(SolversStrings.MaximumThreads0ForAll, ref MaximumThreads, 0, Environment.ProcessorCount);
+                ImGuiComponents.HelpMarker(SolversStrings.ByDefaultTheRaphaelGeneratorUsesEverything);
 
-                changed |= ImGui.Checkbox(L10n.Tr("在宏生成中确保 100% 可靠性"), ref AllowEnsureReliability);
-                //ImGui.PushTextWrapPos(0);
-                ImGuiEx.TextWrapped(new System.Numerics.Vector4(255, 0, 0, 1), L10n.Tr("确保可靠性并不一定总能成功，而且会非常消耗 CPU 和内存，建议至少预留 16GB 以上内存。开启后不提供支持。"));
-                //ImGui.PopTextWrapPos();
+                changed |= Widgets.ToggleSwitchLabeled(SolversStrings.AllowEnsure100Reliability, ref AllowEnsureReliability);
+                ImGuiComponents.HelpMarker(SolversStrings.EnablesACheckboxOnTheCraftingLog);
+                ImGuiEx.TextWrapped(new System.Numerics.Vector4(255, 0, 0, 1), SolversStrings.EnsuringReliabilityMayNotAlwaysWorkAnd);
 
                 ImGui.Dummy(new Vector2(0, 2f));
-                changed |= ImGui.SliderInt(L10n.Tr("解法生成超时"), ref TimeOutMins, 1, 15);
-                ImGuiComponents.HelpMarker(L10n.Tr("如果解法生成超过该分钟数，将取消生成任务。"));
+                SettingsSearch.Row(SolversStrings.MacroGenerationTimeoutMinutes);
+                changed |= ImGui.SliderInt(SolversStrings.MacroGenerationTimeoutMinutes, ref TimeOutMins, 1, 15);
+                ImGuiComponents.HelpMarker(SolversStrings.IfASolutionTakesLongerThanThis);
 
                 ImGui.Unindent();
                 ImGui.Dummy(new Vector2(0, 2f));
-                ImGui.TextWrapped(L10n.Tr("自动使用"));
+                SettingsSearch.Row(SolversStrings.AutomaticUsage, heading: true);
+                ImGui.TextWrapped(SolversStrings.AutomaticUsage);
                 ImGui.Dummy(new Vector2(0, 2f));
                 ImGui.Indent();
 
-                changed |= ImGui.Checkbox(L10n.Tr("如果尚未创建有效解法则自动生成。"), ref AutoGenerate);
+                changed |= Widgets.ToggleSwitchLabeled(SolversStrings.AutomaticallyGenerateARaphaelMacroIfA, ref AutoGenerate);
                 if (AutoGenerate)
                 {
                     ImGui.Indent();
-                    changed |= ImGui.Checkbox(L10n.Tr("对专家配方也生成"), ref GenerateOnExperts);
+                    changed |= Widgets.ToggleSwitchLabeled(SolversStrings.AutomaticallyGenerateOnExpertRecipes, ref GenerateOnExperts);
                     ImGui.Unindent();
                 }
 
-                changed |= ImGui.Checkbox(L10n.Tr("一旦生成解法就自动切换到 Raphael 求解器。"), ref AutoSwitch);
+                changed |= Widgets.ToggleSwitchLabeled(SolversStrings.AutomaticallySwitchToTheRaphaelMacroOnce, ref AutoSwitch);
                 if (AutoSwitch)
                 {
                     ImGui.Indent();
-                    changed |= ImGui.Checkbox(L10n.Tr("应用到所有有效制作"), ref AutoSwitchOnAll);
-                    changed |= ImGui.Checkbox(L10n.Tr("覆盖已有宏的制作"), ref AutoSwitchOverManual);
+                    changed |= Widgets.ToggleSwitchLabeled(SolversStrings.ApplyToAllValidCrafts, ref AutoSwitchOnAll);
+                    changed |= Widgets.ToggleSwitchLabeled(SolversStrings.OverwriteCraftsThatAlreadyHaveAMacro, ref AutoSwitchOverManual);
                     ImGui.Unindent();
                 }
 
-                changed |= ImGui.Checkbox(L10n.Tr("将 Raphael 作为默认求解器"), ref DefaultRaphSolver);
-                ImGuiComponents.HelpMarker(L10n.Tr("重要说明：\r\n\r\n• 在更改此设置前已打开的配方仍会使用原来的求解器。\r\n• 若禁用此设置，已设为 Raphael 的配方会一直保持，直到手动更改。\r\n• 禁用时默认使用标准求解器。"));
+                changed |= Widgets.ToggleSwitchLabeled(SolversStrings.UseRaphaelAsDefaultSolver, ref DefaultRaphSolver);
+                ImGuiComponents.HelpMarker(SolversStrings.ImportantNotesAnyRecipesOpenedWithArtisan);
 
                 ImGui.Unindent();
                 ImGui.Dummy(new Vector2(0, 2f));
-                ImGui.TextWrapped(L10n.Tr("宏生成"));
+                SettingsSearch.Row(SolversStrings.MacroGeneration, heading: true);
+                ImGui.TextWrapped(SolversStrings.MacroGeneration);
                 ImGui.Dummy(new Vector2(0, 2f));
                 ImGui.Indent();
 
-                ImGui.TextWrapped(L10n.Tr("这些设置会为每个配方显示新的宏生成选项。"));
-
                 ImGui.Dummy(new Vector2(0, 2f));
-                changed |= ImGui.Checkbox(L10n.Tr("允许回填 {0}", ProgressString.ToLower()), ref AllowBackloadProgress);
-                ImGuiComponents.HelpMarker(L10n.Tr("启用后会确保先完成 {0} 再开始 {1}。适用于简单专家配方，否则 Malleable 状态可能导致过早结束。", QualityString.ToLower(), ProgressString.ToLower()));
+                changed |= Widgets.ToggleSwitchLabeled(string.Format(SolversStrings.AllowBackloadX, ProgressString.ToLower()), ref AllowBackloadProgress);
+                ImGuiComponents.HelpMarker(string.Format(SolversStrings.EnablesACheckboxOnTheCraftingLog2, QualityString.ToLower(), ProgressString.ToLower()));
 
-                changed |= ImGui.Checkbox(L10n.Tr("可用时允许专家动作"), ref ShowSpecialistSettings);
+                changed |= Widgets.ToggleSwitchLabeled(SolversStrings.AllowSpecialistActionsWhenAvailable, ref ShowSpecialistSettings);
+                ImGuiComponents.HelpMarker(string.Format(SolversStrings.EnablesCheckboxesOnTheCraftingLogMini, Skills.HeartAndSoul.NameOfAction(), Skills.QuickInnovation.NameOfAction()));
 
-                changed |= P.PluginUi.ExpertSettingsUI.SliderIntWithIcons("MaxStellarHand", ref MaxStellarHand, 0, 2, L10n.Tr("每次制作最多使用 [s!SteadyHand] 次数"));
-                P.PluginUi.ExpertSettingsUI.HelpMarkerWithIcons([L10n.Tr("此设置仅适用于在带有 [s!SteadyHand] 的任务中的宇宙探索配方。"), L10n.Tr("Raphael 求解器会根据配方难度最多使用这么多次数。")]);
+                changed |= P.PluginUi.ExpertSettingsUI.SliderIntWithIcons("MaxStellarHand", ref MaxStellarHand, 0, 2, CommonStrings.MaxSSteadyHandUsesPerCraft);
+                P.PluginUi.ExpertSettingsUI.HelpMarkerWithIcons([SolversStrings.ThisSettingOnlyAppliesToCosmicExploration, SolversStrings.TheRaphaelSolverWillUseUPTO]);
 
-                changed |= ImGui.Checkbox(L10n.Tr("若 Raphael 被锁定则回退到其他求解器。"), ref FallbackToSolverIfRaphaelLocked);
+                changed |= Widgets.ToggleSwitchLabeled(SolversStrings.FallbackToAnotherSolverIfRaphaelIs, ref FallbackToSolverIfRaphaelLocked);
 
-                ImGuiComponents.HelpMarker(L10n.Tr("如果 Raphael 当前被锁定，则不会使用它，而会自动改用其他求解器。"));
+                ImGuiComponents.HelpMarker(SolversStrings.ThisWillPreventRaphaelFromBeingUsed);
 
                 if (FallbackToSolverIfRaphaelLocked)
                 {
                     ImGui.Indent();
 
-                    var currentFallbackName = L10n.Tr(CraftingProcessor.GetSolverDefinitions().FirstOrDefault(x => x.Def.GetType().FullName == FallbackSolverType && x.Flavour == FallbackSolverFlavour).Name ?? "Unknown");
+                    var currentFallbackName = CraftingProcessor.GetSolverDefinitions().FirstOrDefault(x => x.Def.GetType().FullName == FallbackSolverType && x.Flavour == FallbackSolverFlavour).Name ?? "Unknown";
 
                     if (ImGui.BeginCombo("##fallbackSolver", currentFallbackName))
                     {
@@ -850,12 +851,12 @@ namespace Artisan.CraftingLogic.Solvers
                             if (opt.Def.GetType() == typeof(ExpertSolverDefinition)) continue;
                             if (opt.UnsupportedReason.Length > 0)
                             {
-                                ImGui.Text(L10n.Tr("{0} is unsupported - {1}", L10n.Tr(opt.Name), L10n.Tr(opt.UnsupportedReason)));
+                                ImGui.Text(string.Format(SolversStrings.XIsUnsupportedX, opt.Name, opt.UnsupportedReason));
                             }
                             else
                             {
                                 bool selected = opt.Def.GetType().FullName == FallbackSolverType;
-                                if (ImGui.Selectable(L10n.Tr(opt.Name), selected))
+                                if (ImGui.Selectable(opt.Name, selected))
                                 {
                                     FallbackSolverType = opt.Def.GetType().FullName!;
                                     FallbackSolverFlavour = opt.Flavour;
@@ -871,13 +872,13 @@ namespace Artisan.CraftingLogic.Solvers
                 }
 
                 ImGui.Dummy(new Vector2(0, 5f));
-                if (ImGui.Button(L10n.Tr("Clear Raphael Macro Cache (currently {0} stored)", RaphaelCache.CurrentCache.Count)))
+                SettingsSearch.Row(SolversStrings.ClearRaphaelMacroCacheCurrentlyXStored);
+                if (ImGui.Button(string.Format(SolversStrings.ClearRaphaelMacroCacheCurrentlyXStored, RaphaelCache.CurrentCache.Count)))
                 {
                     RaphaelCache.CurrentCache.Clear();
                     changed |= true;
                 }
 
-                ImGui.Unindent();
                 ImGui.Unindent();
                 ImGui.Dummy(new Vector2(0, 10f));
 

@@ -1,24 +1,13 @@
-using Artisan.CraftingLogic.CraftData;
+﻿using Artisan.CraftingLogic.CraftData;
 using Artisan.RawInformation;
 using Artisan.RawInformation.Character;
-using Artisan.UI;
-using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Colors;
-using Dalamud.Interface.Components;
-using Dalamud.Interface.Textures.TextureWraps;
-using ECommons.DalamudServices;
-using ECommons.ImGuiMethods;
 using System;
-using System.Numerics;
 using static Artisan.RawInformation.AddonExtensions;
 
 namespace Artisan.CraftingLogic.Solvers;
 
 public class ExpertSolverSettings
 {
-    private static string T(string key) => L10n.Tr(key);
-    private static string T(string key, params object[] args) => L10n.Tr(key, args);
-
     // General settings
     public bool EnableExpertProfiles = false;
     public int ImmacMissingDura = 45; // prioritize immaculate mend over manipulation when missing this much durability
@@ -33,10 +22,10 @@ public class ExpertSolverSettings
     public string GetMidUseTPSettingName(MidUseTPSetting value)
         => value switch
         {
-            MidUseTPSetting.MidUseTPGroundwork => T("(Early) {0}", Skills.Groundwork.NameOfAction()),
-            MidUseTPSetting.MidUseTPPrepIQ => T("(Early) {0} (build {1})", Skills.PreparatoryTouch.NameOfAction(), Buffs.InnerQuiet.NameOfBuff()),
-            MidUseTPSetting.MidUseTPEitherPreQuality => T("(Early) Either action based on {0}", ConditionString.ToLower()),
-            MidUseTPSetting.MidUseTPDuringQuality => T("(Late) Optimal {0} action at max {1} (focus {0})", QualityString.ToLower(), Buffs.InnerQuiet.NameOfBuff()),
+            MidUseTPSetting.MidUseTPGroundwork => string.Format(ExpertSolverStrings.SetTPEarlyX, Skills.Groundwork.NameOfAction()),
+            MidUseTPSetting.MidUseTPPrepIQ => string.Format(ExpertSolverStrings.SetTPEarlyXBuildX, Skills.PreparatoryTouch.NameOfAction(), Buffs.InnerQuiet.NameOfBuff()),
+            MidUseTPSetting.MidUseTPEitherPreQuality => string.Format(ExpertSolverStrings.SetTPEarlyEitherActionBasedOnX, ConditionString.ToLower()),
+            MidUseTPSetting.MidUseTPDuringQuality => string.Format(ExpertSolverStrings.SetTPLateOptimalXActionAtMaxX, QualityString.ToLower(), Buffs.InnerQuiet.NameOfBuff()),
             _ => throw new NotImplementedException()
         };
     public MidUseTPSetting MidUseTP = MidUseTPSetting.MidUseTPDuringQuality;
@@ -55,10 +44,10 @@ public class ExpertSolverSettings
     public string GetMMSet(MMSet value)
         => value switch
         {
-            MMSet.Steps => T("After X steps"),
-            MMSet.Opener => T("After the special opener action"),
-            MMSet.AfterOpener => T("At the start of the {0} phase", Buffs.InnerQuiet.NameOfBuff()),
-            MMSet.Quality => T("At the start of the {0} phase", QualityString),
+            MMSet.Steps => ExpertSolverStrings.SetAfterXSteps,
+            MMSet.Opener => ExpertSolverStrings.SetAfterTheSpecialOpenerAction,
+            MMSet.AfterOpener => string.Format(ExpertSolverStrings.SetAtTheStartOfTheXPhase, Buffs.InnerQuiet.NameOfBuff()),
+            MMSet.Quality => string.Format(ExpertSolverStrings.SetAtTheStartOfTheXPhase, QualityString),
             _ => throw new NotImplementedException()
         };
     public MMSet UseMMWhen = MMSet.AfterOpener;
@@ -77,8 +66,8 @@ public class ExpertSolverSettings
     public string GetOpenerSet(OpenerSet value)
         => value switch
         {
-            OpenerSet.Reflect => T("Always use {0}", Skills.Reflect.NameOfAction()),
-            OpenerSet.MuMe => T("Always use {0}", Skills.MuscleMemory.NameOfAction()),
+            OpenerSet.Reflect => string.Format(ExpertSolverStrings.SetAlwaysUseX, Skills.Reflect.NameOfAction()),
+            OpenerSet.MuMe => string.Format(ExpertSolverStrings.SetAlwaysUseX, Skills.MuscleMemory.NameOfAction()),
             _ => throw new NotImplementedException()
         };
     public OpenerSet OpenerAction = OpenerSet.Reflect;
@@ -103,9 +92,9 @@ public class ExpertSolverSettings
     public string GetPQPrimedManipSet(PQPrimedManipSet value)
         => value switch
         {
-            PQPrimedManipSet.NoPliant => T("Only if the recipe does not have {0}", Condition.Pliant.ToLocalizedString()),
-            PQPrimedManipSet.Always => T("Always"),
-            PQPrimedManipSet.Never => T("Never"),
+            PQPrimedManipSet.NoPliant => string.Format(ExpertSolverStrings.SetOnlyIfTheRecipeDoesNotHaveX, Condition.Pliant.ToLocalizedString()),
+            PQPrimedManipSet.Always => ExpertSolverStrings.SetAlways,
+            PQPrimedManipSet.Never => ExpertSolverStrings.SetNever,
             _ => throw new NotImplementedException()
         };
     public PQPrimedManipSet PQPrimedManip = PQPrimedManipSet.NoPliant;
@@ -118,9 +107,9 @@ public class ExpertSolverSettings
     public string GetPQWasteNotSet(PQWasteNotSet value)
         => value switch
         {
-            PQWasteNotSet.NoPliant => T("Only if the recipe does not have {0}", Condition.Pliant.ToLocalizedString()),
-            PQWasteNotSet.Always => T("Always"),
-            PQWasteNotSet.Never => T("Never"),
+            PQWasteNotSet.NoPliant => string.Format(ExpertSolverStrings.SetOnlyIfTheRecipeDoesNotHaveX, Condition.Pliant.ToLocalizedString()),
+            PQWasteNotSet.Always => ExpertSolverStrings.SetAlways,
+            PQWasteNotSet.Never => ExpertSolverStrings.SetNever,
             _ => throw new NotImplementedException()
         };
     public PQWasteNotSet PQWasteNot = PQWasteNotSet.Never;
@@ -137,9 +126,9 @@ public class ExpertSolverSettings
     public string GetWhenToForceProgressSettingName(WhenToForceProgressSetting value)
         => value switch
         {
-            WhenToForceProgressSetting.WhenToForceProgressNever => T("Never force progress"),
-            WhenToForceProgressSetting.WhenToForceProgressBeforeQuality => T("Force progress upon reaching 10 {0} stacks", Buffs.InnerQuiet.NameOfBuff()),
-            WhenToForceProgressSetting.WhenToForceProgressASAP => T("Force progress ASAP after opener"),
+            WhenToForceProgressSetting.WhenToForceProgressNever => ExpertSolverStrings.SetNeverForceProgress,
+            WhenToForceProgressSetting.WhenToForceProgressBeforeQuality => string.Format(ExpertSolverStrings.SetForceProgressUponReaching10XStacks, Buffs.InnerQuiet.NameOfBuff()),
+            WhenToForceProgressSetting.WhenToForceProgressASAP => ExpertSolverStrings.SetForceProgressASAPAfterOpener,
             _ => throw new NotImplementedException()
         };
     public WhenToForceProgressSetting WhenToForceProgress = WhenToForceProgressSetting.WhenToForceProgressBeforeQuality;
@@ -154,9 +143,9 @@ public class ExpertSolverSettings
     public string GetMidKeepHighDuraSettingName(MidKeepHighDuraSetting value)
         => value switch
         {
-            MidKeepHighDuraSetting.MidKeepHighDuraUnbuffed => T("Use {0} for a better {1}, as long as {2} isn't on", Skills.Observe.NameOfAction(), ConditionString.ToLower(), Buffs.Veneration.NameOfBuff()),
-            MidKeepHighDuraSetting.MidKeepHighDuraVeneration => T("Use {0} for a better {1}, even during {2}", Skills.Observe.NameOfAction(), ConditionString.ToLower(), Buffs.Veneration.NameOfBuff()),
-            MidKeepHighDuraSetting.MidUseDura => T("Don't use {0}, just keep going", Skills.Observe.NameOfAction()),
+            MidKeepHighDuraSetting.MidKeepHighDuraUnbuffed => string.Format(ExpertSolverStrings.SetUseXForABetterXAsLongAsXIsntOn, Skills.Observe.NameOfAction(), ConditionString.ToLower(), Buffs.Veneration.NameOfBuff()),
+            MidKeepHighDuraSetting.MidKeepHighDuraVeneration => string.Format(ExpertSolverStrings.SetUseXForABetterXEvenDuringX, Skills.Observe.NameOfAction(), ConditionString.ToLower(), Buffs.Veneration.NameOfBuff()),
+            MidKeepHighDuraSetting.MidUseDura => string.Format(ExpertSolverStrings.SetDontUseXJustKeepGoing, Skills.Observe.NameOfAction()),
             _ => throw new NotImplementedException()
         };
     public MidKeepHighDuraSetting MidKeepHighDura = MidKeepHighDuraSetting.MidKeepHighDuraUnbuffed;
@@ -169,9 +158,9 @@ public class ExpertSolverSettings
     public string GetMidAllowIntensiveSettingName(MidAllowIntensiveSetting value)
         => value switch
         {
-            MidAllowIntensiveSetting.MidNoIntensive => T("Don't use {0}", Skills.IntensiveSynthesis.NameOfAction()),
-            MidAllowIntensiveSetting.MidAllowIntensiveVeneration => T("Use {0} as long as {1} is on", Skills.IntensiveSynthesis.NameOfAction(), Buffs.Veneration.NameOfBuff()),
-            MidAllowIntensiveSetting.MidAllowIntensiveUnbuffed => T("Use {0} regardless of buffs", Skills.IntensiveSynthesis.NameOfAction()),
+            MidAllowIntensiveSetting.MidNoIntensive => string.Format(ExpertSolverStrings.SetDontUseX, Skills.IntensiveSynthesis.NameOfAction()),
+            MidAllowIntensiveSetting.MidAllowIntensiveVeneration => string.Format(ExpertSolverStrings.SetUseXAsLongAsXIsOn, Skills.IntensiveSynthesis.NameOfAction(), Buffs.Veneration.NameOfBuff()),
+            MidAllowIntensiveSetting.MidAllowIntensiveUnbuffed => string.Format(ExpertSolverStrings.SetUseXRegardlessOfBuffs, Skills.IntensiveSynthesis.NameOfAction()),
             _ => throw new NotImplementedException()
         };
     public MidAllowIntensiveSetting MidAllowIntensive = MidAllowIntensiveSetting.MidNoIntensive;
@@ -188,9 +177,9 @@ public class ExpertSolverSettings
     public string GetPQGoodPreciseSet(PQGoodPreciseSet value)
         => value switch
         {
-            PQGoodPreciseSet.NoPliant => T("Only if the recipe does not have {0}", Condition.Pliant.ToLocalizedString()),
-            PQGoodPreciseSet.Always => T("Always"),
-            PQGoodPreciseSet.Never => T("Never"),
+            PQGoodPreciseSet.NoPliant => string.Format(ExpertSolverStrings.SetOnlyIfTheRecipeDoesNotHaveX, Condition.Pliant.ToLocalizedString()),
+            PQGoodPreciseSet.Always => ExpertSolverStrings.SetAlways,
+            PQGoodPreciseSet.Never => ExpertSolverStrings.SetNever,
             _ => throw new NotImplementedException()
         };
     public PQGoodPreciseSet PQGoodPrecise = PQGoodPreciseSet.Always;
@@ -229,9 +218,9 @@ public class ExpertSolverSettings
     public string GetQQuickInnoGoodSet(QQuickInnoGoodSet value)
         => value switch
         {
-            QQuickInnoGoodSet.Any => T("Use {0} on any quality action", Skills.QuickInnovation.NameOfAction()),
-            QQuickInnoGoodSet.PrepTP => T("Only use {0} on free {1}", Skills.QuickInnovation.NameOfAction(), Skills.PreparatoryTouch.NameOfAction()),
-            QQuickInnoGoodSet.Disable => T("Don't use {0} (save for finisher)", Skills.QuickInnovation.NameOfAction()),
+            QQuickInnoGoodSet.Any => string.Format(ExpertSolverStrings.SetUseXOnAnyQualityAction, Skills.QuickInnovation.NameOfAction()),
+            QQuickInnoGoodSet.PrepTP => string.Format(ExpertSolverStrings.SetOnlyUseXOnFreeX, Skills.QuickInnovation.NameOfAction(), Skills.PreparatoryTouch.NameOfAction()),
+            QQuickInnoGoodSet.Disable => string.Format(ExpertSolverStrings.SetDontUseXSaveForFinisher, Skills.QuickInnovation.NameOfAction()),
             _ => throw new NotImplementedException()
         };
     public QQuickInnoGoodSet QQuickInnoGood = QQuickInnoGoodSet.Disable;

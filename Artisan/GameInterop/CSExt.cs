@@ -1,6 +1,5 @@
 ﻿using ECommons;
 using ECommons.Automation;
-using ECommons.DalamudServices;
 using ECommons.Logging;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -50,7 +49,7 @@ public unsafe struct RecipeNoteIngredientEntry
     {
         if (NumAvailableNQ + NumAvailableHQ < NumTotal)
         {
-            DuoLog.Error(global::Artisan.UI.L10n.Tr("Unable to set specified ingredients properly due to insufficient materials."));
+            DuoLog.Error(CraftingStrings.UnableToSetSpecifiedIngredientsProperlyDue);
             return;
         }
 
@@ -212,4 +211,3 @@ public unsafe struct CraftingEventHandler
         [FieldOffset(0x08)] public byte MaxCount;
     }
 }
-

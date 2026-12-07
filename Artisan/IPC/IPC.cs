@@ -183,9 +183,9 @@ namespace Artisan.IPC
         static void SetStopRequest(bool s)
         {
             if (s)
-                DuoLog.Information(global::Artisan.UI.L10n.Tr("Artisan has been requested to stop by an external plugin."));
+                DuoLog.Information(CraftingStrings.ArtisanHasBeenRequestedToStopBy);
             else
-                DuoLog.Information(global::Artisan.UI.L10n.Tr("Artisan has been requested to restart by an external plugin."));
+                DuoLog.Information(CraftingStrings.ArtisanHasBeenRequestedToRestartBy);
 
             StopCraftingRequest = s;
         }
@@ -236,7 +236,16 @@ namespace Artisan.IPC
 
                 foreach (var solver in solvers)
                 {
-                    if (solver.Name == solverName)
+                    // The built-in solvers are shown under translated names, but callers know them by the English ones
+                    var englishName = solver.Def switch
+                    {
+                        CraftingLogic.Solvers.StandardSolverDefinition => CraftingLogic.Solvers.StandardSolverDefinition.EnglishName,
+                        CraftingLogic.Solvers.ExpertSolverDefinition => CraftingLogic.Solvers.ExpertSolverDefinition.EnglishName,
+                        CraftingLogic.Solvers.RaphaelSolverDefintion => CraftingLogic.Solvers.RaphaelSolverDefintion.EnglishName,
+                        CraftingLogic.Solvers.ProgressOnlySolverDefinition => CraftingLogic.Solvers.ProgressOnlySolverDefinition.EnglishName,
+                        _ => solver.Name,
+                    };
+                    if (solver.Name == solverName || englishName == solverName)
                     {
                         if (temporary)
                         {
@@ -406,22 +415,6 @@ namespace Artisan.IPC
         }
 
         /// <summary>
-        /// DEPRECATED: Please use ChangeExpertMaxMaterialMiracleUses
-        /// </summary>
-        /// <param name="recipeId">The ID of the recipe to be changed</param>
-        /// <param name="useMiracle">Whether to use Material Miracle</param>
-        /// <param name="temporary">Whether to save this change to the config file</param>
-        [Obsolete("Deprecated; please use ChangeExpertMaxMaterialMiracleUses")]
-        public static void ChangeExpertUseMaterialMiracle(uint recipeId, bool useMiracle, bool temporary)
-        {
-            var config = P.Config.RecipeConfigs.GetValueOrDefault(recipeId) ?? new();
-            config.TempExpertUseMaterialMiracle = useMiracle;
-            P.Config.RecipeConfigs[recipeId] = config;
-            if (!temporary)
-                P.Config.Save();
-        }
-
-        /// <summary>
         /// Change the expert solver's maximum Material Miracle uses for a given recipe
         /// </summary>
         /// <param name="recipeId">The ID of the recipe to be changed</param>
@@ -574,7 +567,7 @@ namespace Artisan.IPC
                 throw new Exception("List ID does not exist.");
 
             if (Endurance.Enable)
-                throw new Exception("Cannot start list while Endurance is active. Please disable Endurance and try again.");
+                throw new Exception("Cannot start list while Repeat Crafting (Endurance) is active. Please stop it and try again.");
 
             CraftingListUI.selectedList = list;
             CraftingListUI.StartList();
@@ -592,14 +585,6 @@ namespace Artisan.IPC
             var config = P.Config.RecipeConfigs.GetValueOrDefault(recipeId) ?? new();
             if (config.TempExpertMaxSteadyUses != null)
                 config.TempExpertMaxSteadyUses = null;
-        }
-
-        [Obsolete("Deprecated; please use SetTempExpertMaxMaterialMiracleUsesBackToNormal")]
-        public static void SetTempExpertUseMaterialMiracleBackToNormal(uint recipeId)
-        {
-            var config = P.Config.RecipeConfigs.GetValueOrDefault(recipeId) ?? new();
-            if (config.TempExpertUseMaterialMiracle != null)
-                config.TempExpertUseMaterialMiracle = null;
         }
 
         public static void SetTempExpertMaxMaterialMiracleUsesBackToNormal(uint recipeId)

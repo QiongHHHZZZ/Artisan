@@ -1,14 +1,11 @@
-using Artisan.RawInformation;
+﻿using Artisan.RawInformation;
 using Artisan.UI;
-using Artisan.UI.ImGUI;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using ECommons;
 using ECommons.DalamudServices;
 using ECommons.ImGuiMethods;
 using Dalamud.Bindings.ImGui;
 using Lumina.Excel.Sheets;
-using PunishLib.ImGuiMethods;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,9 +16,6 @@ namespace Artisan.CraftingLists
 {
     internal static class Teamcraft
     {
-        private static string T(string key) => L10n.Tr(key);
-        private static string T(string key, params object[] args) => L10n.Tr(key, args);
-
         internal static string importListName = "";
         internal static string importListPreCraft = "";
         internal static string importListItems = "";
@@ -29,27 +23,7 @@ namespace Artisan.CraftingLists
         private static bool precraftQS = false;
         private static bool finalitemQS = false;
 
-        internal static void DrawTeamCraftListButtons()
-        {
-            string labelText = T("Teamcraft Lists");
-            var labelLength = ImGui.CalcTextSize(labelText);
-            ImGui.SetCursorPosX((ImGui.GetContentRegionMax().X - labelLength.X) * 0.5f);
-            ImGui.TextColored(ImGuiColors.ParsedGreen, labelText);
-            if (ImGUIMethods.IconTextButton(Dalamud.Interface.FontAwesomeIcon.Download, T("Import"), new Vector2(ImGui.GetContentRegionAvail().X, 30)))
-            {
-                openImportWindow = true;
-            }
-            OpenTeamcraftImportWindow();
-            if (CraftingListUI.selectedList.ID != 0)
-            {
-                if (ImGUIMethods.IconTextButton(Dalamud.Interface.FontAwesomeIcon.Upload, T("Export"), new Vector2(ImGui.GetContentRegionAvail().X, 30), true))
-                {
-                    ExportSelectedListToTC();
-                }
-            }
-        }
-
-        private static void ExportSelectedListToTC()
+        internal static void ExportSelectedListToTC()
         {
             string baseUrl = "https://ffxivteamcraft.com/import/";
             string exportItems = "";
@@ -59,10 +33,7 @@ namespace Artisan.CraftingLists
             {
                 if (i >= sublist.Count) break;
 
-                int number = CraftingListUI.selectedList.Recipes[i].Quantity;
                 var recipe = LuminaSheets.RecipeSheet[sublist[i].ID];
-                var ItemId = recipe.ItemResult.Value.RowId;
-
                 Svc.Log.Debug($"{recipe.ItemResult.Value.Name.ToDalamudString().ToString()} {sublist.Count}");
                 ExtractRecipes(sublist, recipe);
             }
@@ -83,7 +54,7 @@ namespace Artisan.CraftingLists
 
             Svc.Log.Debug($"{baseUrl}{base64}");
             ImGui.SetClipboardText($"{baseUrl}{base64}");
-            Notify.Success(T("Link copied to clipboard"));
+            Notify.Success(ListsStrings.LinkCopiedToClipboard);
         }
 
         private static void ExtractRecipes(List<ListItem> sublist, Recipe recipe)
@@ -113,36 +84,35 @@ namespace Artisan.CraftingLists
             }
         }
 
-        private static void OpenTeamcraftImportWindow()
+        internal static void DrawImportWindow()
         {
             if (!openImportWindow) return;
 
 
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(0.2f, 0.1f, 0.2f, 1f));
             ImGui.SetNextWindowSize(new Vector2(1, 1), ImGuiCond.Appearing);
-            if (ImGui.Begin($"{T("Teamcraft Import")}###TCImport", ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize))
+            if (ImGui.Begin("Teamcraft Import###TCImport", ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize))
             {
-                ImGui.Text(T("List Name"));
+                ImGui.Text(CommonStrings.ListName);
                 ImGui.SameLine();
-                ImGuiComponents.HelpMarker(T("Guide to importing lists.\r\n\r\nStep 1. Open a list on Teamcraft with the items you wish to craft.\r\n\r\nStep 2. Find the pre crafts section and click the \"Copy as Text\" button.\r\n\r\nStep 3. Paste into the Pre-Craft Items box in this window.\r\n\r\nStep 4. Repeat Step 2 & 3 but for the final items section.\r\n\r\nStep 5. Give your list a name and click import."));
+                ImGuiComponents.HelpMarker(ListsStrings.GuideToImportingListsStep1Open);
                 ImGui.InputText("###ImportListName", ref importListName, 50);
-                ImGui.Text(T("Pre-craft Items"));
+                ImGui.Text(ListsStrings.PreCraftItems);
                 ImGui.InputTextMultiline("###PrecraftItems", ref importListPreCraft, 5000000, new Vector2(ImGui.GetContentRegionAvail().X, 100));
 
                 if (!P.Config.DefaultListQuickSynth)
-                    ImGui.Checkbox($"{T("Import as Quick Synth")}###ImportQSPre", ref precraftQS);
+                    Widgets.ToggleSwitchLabeled(ListsStrings.ImportAsQuickSynth + "###ImportQSPre", ref precraftQS);
                 else
-                    ImGui.TextWrapped(T("These items will try to be added as quick synth due to the default setting being enabled."));
-                ImGui.Text(T("Final Items"));
+                    ImGui.TextWrapped(string.Format(ListsStrings.TheseItemsWillTryToBeAdded));
+                ImGui.Text(ListsStrings.FinalItems);
                 ImGui.InputTextMultiline("###FinalItems", ref importListItems, 5000000, new Vector2(ImGui.GetContentRegionAvail().X, 100));
                 if (!P.Config.DefaultListQuickSynth)
-                    ImGui.Checkbox($"{T("Import as Quick Synth")}###ImportQSFinal", ref finalitemQS);
+                    Widgets.ToggleSwitchLabeled(ListsStrings.ImportAsQuickSynth + "###ImportQSFinal", ref finalitemQS);
                 else
-                    ImGui.TextWrapped(T("These items will try to be added as quick synth due to the default setting being enabled."));
+                    ImGui.TextWrapped(string.Format(ListsStrings.TheseItemsWillTryToBeAdded));
 
                 try
                 {
-                    if (ImGui.Button(T("Import")))
+                    if (ImGui.Button(ListsStrings.Import))
                     {
                         NewCraftingList? importedList = ParseImport(precraftQS, finalitemQS);
                         if (importedList is not null)
@@ -159,7 +129,7 @@ namespace Artisan.CraftingLists
                         }
                         else
                         {
-                            Notify.Error(T("The imported list has no items. Please check your import and try again."));
+                            Notify.Error(ListsStrings.TheImportedListHasNoItemsPlease);
                         }
 
                     }
@@ -169,7 +139,7 @@ namespace Artisan.CraftingLists
                     ex.Log();
                 }
                 ImGui.SameLine();
-                if (ImGui.Button(T("Cancel")))
+                if (ImGui.Button(ListsStrings.Cancel))
                 {
                     openImportWindow = false;
                     importListName = "";
@@ -178,7 +148,6 @@ namespace Artisan.CraftingLists
                 }
                 ImGui.End();
             }
-            ImGui.PopStyleColor();
         }
 
         private static NewCraftingList? ParseImport(bool precraftQS, bool finalitemQS)
@@ -186,84 +155,43 @@ namespace Artisan.CraftingLists
             if (string.IsNullOrEmpty(importListName) && string.IsNullOrEmpty(importListItems) && string.IsNullOrEmpty(importListPreCraft)) return null;
             NewCraftingList output = new NewCraftingList();
             output.Name = importListName;
-            using (System.IO.StringReader reader = new System.IO.StringReader(importListPreCraft))
-            {
-                string line = "";
-                while ((line = reader.ReadLine()!) != null)
-                {
-                    var parts = line.Split(" ", StringSplitOptions.RemoveEmptyEntries);
-                    if (parts.Length < 2)
-                        continue;
-
-                    if (parts[0][^1] == 'x')
-                    {
-                        int numberOfItem = int.Parse(parts[0].Substring(0, parts[0].Length - 1));
-                        var builder = new StringBuilder();
-                        for (int i = 1; i < parts.Length; i++)
-                        {
-                            builder.Append(parts[i]);
-                            builder.Append(" ");
-                        }
-                        var item = builder.ToString().Trim();
-                        Svc.Log.Debug($"{numberOfItem} x {item}");
-
-                        var recipe = GenericHelpers.FindRow<Recipe>(x => x.ItemResult.ValueNullable?.RowId > 0 && x.ItemResult.ValueNullable?.Name.ToDalamudString().ToString() == item);
-                        if (recipe?.RowId > 0)
-                        {
-                            int quantity = (int)Math.Ceiling(numberOfItem / (double)recipe.Value.AmountResult);
-                            if (output.Recipes.Any(x => x.ID == recipe.Value.RowId))
-                                output.Recipes.First(x => x.ID == recipe.Value.RowId).Quantity += quantity;
-                            else
-                                output.Recipes.Add(new ListItem() { ID = recipe.Value.RowId, Quantity = quantity, ListItemOptions = new() });
-
-                            if (precraftQS && recipe.Value.CanQuickSynth)
-                                output.Recipes.First(x => x.ID == recipe.Value.RowId).ListItemOptions.NQOnly = true;
-                        }
-                    }
-
-                }
-            }
-            using (System.IO.StringReader reader = new System.IO.StringReader(importListItems))
-            {
-                string line = "";
-                while ((line = reader.ReadLine()!) != null)
-                {
-                    var parts = line.Split(" ", StringSplitOptions.RemoveEmptyEntries);
-                    if (parts.Length < 2)
-                        continue;
-
-                    if (parts[0][^1] == 'x')
-                    {
-                        int numberOfItem = int.Parse(parts[0].Substring(0, parts[0].Length - 1));
-                        var builder = new StringBuilder();
-                        for (int i = 1; i < parts.Length; i++)
-                        {
-                            builder.Append(parts[i]);
-                            builder.Append(" ");
-                        }
-                        var item = builder.ToString().Trim();
-                        if (DebugTab.Debug) Svc.Log.Debug($"{numberOfItem} x {item}");
-
-                        var recipe = GenericHelpers.FindRow<Recipe>(x => x.ItemResult.ValueNullable?.RowId > 0 && x.ItemResult.ValueNullable?.Name.ToDalamudString().ToString() == item);
-                        if (recipe?.RowId > 0)
-                        {
-                            int quantity = (int)Math.Ceiling(numberOfItem / (double)recipe.Value.AmountResult);
-                            if (output.Recipes.Any(x => x.ID == recipe.Value.RowId))
-                                output.Recipes.First(x => x.ID == recipe.Value.RowId).Quantity += quantity;
-                            else
-                                output.Recipes.Add(new ListItem() { ID = recipe.Value.RowId, Quantity = quantity, ListItemOptions = new() });
-
-                            if (finalitemQS && recipe.Value.CanQuickSynth)
-                                output.Recipes.First(x => x.ID == recipe.Value.RowId).ListItemOptions.NQOnly = true;
-                        }
-                    }
-
-                }
-            }
+            AddImportedRecipes(importListPreCraft, output, precraftQS, true);
+            AddImportedRecipes(importListItems, output, finalitemQS, false);
 
             if (output.Recipes.Count == 0) return null;
 
             return output;
+        }
+
+        private static void AddImportedRecipes(string items, NewCraftingList output, bool quickSynth, bool logItems)
+        {
+            using var reader = new System.IO.StringReader(items);
+            string line;
+            while ((line = reader.ReadLine()!) != null)
+            {
+                var parts = line.Split(" ", StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length < 2 || parts[0][^1] != 'x')
+                    continue;
+
+                int numberOfItem = int.Parse(parts[0][..^1]);
+                var item = string.Join(" ", parts.Skip(1));
+                if (logItems || DebugTab.Debug)
+                    Svc.Log.Debug($"{numberOfItem} x {item}");
+
+                var recipe = GenericHelpers.FindRow<Recipe>(x => x.ItemResult.ValueNullable?.RowId > 0 && x.ItemResult.ValueNullable?.Name.ToDalamudString().ToString() == item);
+                if (recipe is not { RowId: > 0 }) continue;
+
+                int quantity = (int)Math.Ceiling(numberOfItem / (double)recipe.Value.AmountResult);
+                if (!output.Recipes.TryGetFirst(x => x.ID == recipe.Value.RowId, out var listItem))
+                {
+                    listItem = new ListItem() { ID = recipe.Value.RowId, Quantity = 0, ListItemOptions = new() };
+                    output.Recipes.Add(listItem);
+                }
+                listItem.Quantity += quantity;
+
+                if (quickSynth && recipe.Value.CanQuickSynth)
+                    listItem.ListItemOptions.NQOnly = true;
+            }
         }
     }
 }

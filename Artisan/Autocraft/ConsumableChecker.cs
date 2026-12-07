@@ -4,7 +4,6 @@ using Artisan.RawInformation;
 using Artisan.RawInformation.Character;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
-using ECommons.Logging;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
@@ -28,13 +27,13 @@ namespace Artisan.Autocraft
         internal static void Init()
         {
             itemContextMenuAgent = Framework.Instance()->UIModule->GetAgentModule()->GetAgentByInternalId(AgentId.InventoryContext);
-            Usables = Svc.Data.GetExcelSheet<Item>().Where(i => i.ItemAction.RowId > 0).ToDictionary(i => i.RowId, i => i.Name.ToString().ToLower())
-            .Concat(Svc.Data.GetExcelSheet<EventItem>().Where(i => i.Action.RowId > 0).ToDictionary(i => i.RowId, i => i.Name.ToString().ToLower()))
+            Usables = LuminaSheets.Sheet<Item>().Where(i => i.ItemAction.RowId > 0).ToDictionary(i => i.RowId, i => i.Name.ToString().ToLower())
+            .Concat(LuminaSheets.Sheet<EventItem>().Where(i => i.Action.RowId > 0).ToDictionary(i => i.RowId, i => i.Name.ToString().ToLower()))
             .ToDictionary(kv => kv.Key, kv => kv.Value);
-            Food = Svc.Data.GetExcelSheet<Item>().Where(IsCraftersFood).Select(x => (x.RowId, x.Name.ToString())).ToArray();
-            Pots = Svc.Data.GetExcelSheet<Item>().Where(IsCraftersPot).Select(x => (x.RowId, x.Name.ToString())).ToArray();
-            Manuals = Svc.Data.GetExcelSheet<Item>().Where(IsManual).Select(x => (x.RowId, x.Name.ToString())).ToArray();
-            SquadronManuals = Svc.Data.GetExcelSheet<Item>().Where(IsSquadronManual).Select(x => (x.RowId, x.Name.ToString())).ToArray();
+            Food = LuminaSheets.Sheet<Item>().Where(IsCraftersFood).Select(x => (x.RowId, x.Name.ToString())).ToArray();
+            Pots = LuminaSheets.Sheet<Item>().Where(IsCraftersPot).Select(x => (x.RowId, x.Name.ToString())).ToArray();
+            Manuals = LuminaSheets.Sheet<Item>().Where(IsManual).Select(x => (x.RowId, x.Name.ToString())).ToArray();
+            SquadronManuals = LuminaSheets.Sheet<Item>().Where(IsSquadronManual).Select(x => (x.RowId, x.Name.ToString())).ToArray();
         }
 
         internal static (uint Id, string Name)[] GetFood(bool inventoryOnly = false, bool hq = false)
@@ -69,7 +68,7 @@ namespace Artisan.Autocraft
             var actionParams = hq ? action.DataHQ : action.Data; // [0] = status, [1] = extra == ItemFood row, [2] = duration
             if (actionParams[0] is not 48 and not 49)
                 return null; // not 'well fed' or 'medicated'
-            return Svc.Data.GetExcelSheet<ItemFood>()?.GetRow(actionParams[1]);
+            return LuminaSheets.Sheet<ItemFood>()?.GetRow(actionParams[1]);
         }
 
         internal static bool IsCraftersFood(Item item)
@@ -173,93 +172,6 @@ namespace Artisan.Autocraft
 
         internal static unsafe bool UseItem2(uint ItemId) => ActionManagerEx.UseItem(ItemId);
 
-        internal static bool CheckConsumables(RecipeConfig config, bool use = true)
-        {
-            if (Endurance.SkipBuffs) return false;
-
-            var fooded = IsFooded(config) || (!config.FoodEnabled && Endurance.Enable);
-            if (!fooded)
-            {
-                if (GetFood(true, config.RequiredFoodHQ).Any(x => x.Id == config.RequiredFood))
-                {
-                    if (use) UseItem(config.RequiredFood, config.RequiredFoodHQ);
-                    return false;
-                }
-                else
-                {
-                    if (Endurance.Enable)
-                    {
-                        var msg = global::Artisan.UI.L10n.Tr("Food not found. Disabling Endurance.");
-                        Svc.Toasts.ShowError(msg);
-                        DuoLog.Error(msg);
-                        Endurance.ToggleEndurance(false);
-                    }
-                    fooded = !P.Config.AbortIfNoFoodPot;
-                }
-            }
-            var potted = IsPotted(config) || (!config.PotionEnabled && Endurance.Enable);
-            if (!potted)
-            {
-                if (GetPots(true, config.RequiredPotionHQ).Any(x => x.Id == config.RequiredPotion))
-                {
-                    if (use) UseItem(config.RequiredPotion, config.RequiredPotionHQ);
-                    return false;
-                }
-                else
-                {
-                    if (Endurance.Enable)
-                    {
-                        var msg = global::Artisan.UI.L10n.Tr("Potion not found. Disabling Endurance.");
-                        Svc.Toasts.ShowError(msg);
-                        DuoLog.Error(msg);
-                        Endurance.ToggleEndurance(false);
-                    }
-                    potted = !P.Config.AbortIfNoFoodPot;
-                }
-            }
-            var manualed = IsManualled(config) || (!config.ManualEnabled && Endurance.Enable);
-            if (!manualed)
-            {
-                if (GetManuals(true).Any(x => x.Id == config.RequiredManual))
-                {
-                    if (use) UseItem(config.RequiredManual);
-                    return false;
-                }
-                else
-                {
-                    if (Endurance.Enable)
-                    {
-                        var msg = global::Artisan.UI.L10n.Tr("Manual not found. Disabling Endurance.");
-                        Svc.Toasts.ShowError(msg);
-                        DuoLog.Error(msg);
-                        Endurance.ToggleEndurance(false);
-                    }
-                    manualed = !P.Config.AbortIfNoFoodPot;
-                }
-            }
-            var squadronManualed = IsSquadronManualled(config) || (!config.SquadronManualEnabled && Endurance.Enable);
-            if (!squadronManualed)
-            {
-                if (GetSquadronManuals(true).Any(x => x.Id == config.RequiredSquadronManual))
-                {
-                    if (use) UseItem(config.RequiredSquadronManual);
-                    return false;
-                }
-                else
-                {
-                    if (Endurance.Enable)
-                    {
-                        var msg = global::Artisan.UI.L10n.Tr("Squadron Manual not found. Disabling Endurance.");
-                        Svc.Toasts.ShowError(msg);
-                        DuoLog.Error(msg);
-                        Endurance.ToggleEndurance(false);
-                    }
-                    squadronManualed = !P.Config.AbortIfNoFoodPot;
-                }
-            }
-            return potted && fooded && manualed && squadronManualed;
-        }
-
         internal static bool HasItem(uint requiredItem, bool requiredItemHQ)
         {
             if (requiredItem == 0) return true;
@@ -284,4 +196,3 @@ namespace Artisan.Autocraft
         }
     }
 }
-

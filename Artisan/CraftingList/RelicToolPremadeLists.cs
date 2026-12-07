@@ -1,7 +1,5 @@
 using Artisan.RawInformation;
-using Artisan.UI;
 using ECommons.DalamudServices;
-using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -54,16 +52,8 @@ internal static partial class RelicToolPremadeLists
         {
             var subStep = LuminaSheets.RecipeSheet[def.RecipeId].CraftType.RowId;
             uint id = ToListId(def.Step, subStep);
-            NewCraftingList? existingList = premadeCraftingLists.FirstOrDefault(x => x.ID == id);
-            if (existingList != null)
-            {
-                if (existingList.IsPremade)
-                {
-                    existingList.Name = ListName(def.Step, subStep);
-                }
-
+            if (premadeCraftingLists.Any(x => x.ID == id))
                 continue;
-            }
 
             if (!TryBuildList(def, id, out NewCraftingList? list) || list is null)
             {
@@ -150,22 +140,17 @@ internal static partial class RelicToolPremadeLists
         _ => step.ToString(),
     };
 
-    private static string ListName(RelicToolStep step, uint craftType)
-    {
-        string jobName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(LuminaSheets.ClassJobSheet[craftType + 8].Name.ToString());
-        return L10n.TranslateRelicToolListName($"Relic Tool — {StepLabel(step)} — {jobName}");
-    }
-
     private static bool TryBuildList(RelicToolPremadeEntry def, uint id, out NewCraftingList? list)
     {
         list = null;
 
         var recipe = LuminaSheets.RecipeSheet[def.RecipeId];
 
+        string jobName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(LuminaSheets.ClassJobSheet[(uint)(recipe.CraftType.RowId + 8)].Name.ToString());
         list = new NewCraftingList
         {
             ID = Convert.ToInt32(id),
-            Name = ListName(def.Step, recipe.CraftType.RowId),
+            Name = $"Relic Tool — {StepLabel(def.Step)} — {jobName}",
             IsPremade = true,
         };
         list.Locked = true;

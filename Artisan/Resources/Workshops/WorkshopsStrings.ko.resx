@@ -1,0 +1,118 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CreateCraftingListForThisPart" xml:space="preserve">
+    <value>이 부품의 제작 목록 만들기</value>
+  </data>
+  <data name="CreateCraftingListForThisPartIncluding" xml:space="preserve">
+    <value>이 부품의 제작 목록 만들기 (중간 재료 포함)</value>
+  </data>
+  <data name="CreateCraftingListForThisPhase" xml:space="preserve">
+    <value>이 단계의 제작 목록 만들기</value>
+  </data>
+  <data name="CreateCraftingListForThisPhaseIncluding" xml:space="preserve">
+    <value>이 단계의 제작 목록 만들기 (중간 재료 포함)</value>
+  </data>
+  <data name="CreateCraftingListForThisProject" xml:space="preserve">
+    <value>이 프로젝트의 제작 목록 만들기</value>
+  </data>
+  <data name="CreateCraftingListForThisProjectIncluding" xml:space="preserve">
+    <value>이 프로젝트의 제작 목록 만들기 (중간 재료 포함)</value>
+  </data>
+  <data name="CreatingListPleaseWait" xml:space="preserve">
+    <value>목록을 만드는 중입니다. 잠시 기다려 주세요.</value>
+  </data>
+  <data name="NumberOfParts" xml:space="preserve">
+    <value>부품 수:</value>
+  </data>
+  <data name="NumberOfPhases" xml:space="preserve">
+    <value>단계 수:</value>
+  </data>
+  <data name="NumberOfTimes2" xml:space="preserve">
+    <value>횟수</value>
+  </data>
+  <data name="SetQuantity" xml:space="preserve">
+    <value>세트당 수량</value>
+  </data>
+  <data name="SetsRequired" xml:space="preserve">
+    <value>필요 세트 수</value>
+  </data>
+  <data name="TotalNumberOfPhases" xml:space="preserve">
+    <value>총 단계 수:</value>
+  </data>
+  <data name="TotalRequired" xml:space="preserve">
+    <value>총 필요 수량</value>
+  </data>
+  <data name="XPhaseX" xml:space="preserve">
+    <value>{0} - {1}단계</value>
+  </data>
+  <data name="SelectAProject" xml:space="preserve">
+    <value>프로젝트 선택</value>
+  </data>
+  <data name="XOfYMaterialsReady" xml:space="preserve">
+    <value>재료 {1}종 중 {0}종 준비됨</value>
+  </data>
+  <data name="AllMaterials" xml:space="preserve">
+    <value>전체 재료</value>
+  </data>
+  <data name="WorkshopIntro" xml:space="preserve">
+    <value>모든 자유부대 작업장 프로젝트를 살펴보고, 각 부품과 단계에 필요한 재료를 확인한 뒤 프로젝트·부품·단계를 제작 목록으로 만들 수 있습니다.</value>
+  </data>
+</root>

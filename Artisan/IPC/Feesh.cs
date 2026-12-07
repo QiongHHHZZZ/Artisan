@@ -1,5 +1,4 @@
 using Artisan.RawInformation;
-using Artisan.UI;
 using Dalamud.Plugin.Ipc;
 using ECommons.DalamudServices;
 using ECommons.ImGuiMethods;
@@ -99,9 +98,9 @@ namespace Artisan.IPC
             if (owner != Owner) return;
 
             if (done)
-                Notify.Success(L10n.Tr("Feesh caught all the fish."));
+                Notify.Success(CraftingStrings.FeeshCaughtAllTheFish);
             else
-                Notify.Error(L10n.Tr("Feesh stopped before catching all the fish."));
+                Notify.Error(CraftingStrings.FeeshStoppedBeforeCatchingAllTheFish);
         }
     }
 }

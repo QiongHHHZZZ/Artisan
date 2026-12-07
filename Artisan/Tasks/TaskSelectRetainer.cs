@@ -1,13 +1,7 @@
 ﻿using Artisan.IPC;
 using Artisan.RawInformation;
-using Dalamud.Game;
-using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Game.ClientState.Objects.Enums;
-using Dalamud.Game.Text.SeStringHandling;
 using ECommons.Automation;
-using ECommons.Automation.LegacyTaskManager;
 using ECommons.DalamudServices;
-using ECommons.Events;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI;
@@ -16,23 +10,11 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
-using System.Runtime.InteropServices;
 using static ECommons.GenericHelpers;
 using MemoryHelper = Dalamud.Memory.MemoryHelper;
-using ECommons.Automation.UIInput;
 
 
 namespace Artisan.Tasks;
-
-internal static class TaskSelectRetainer
-{
-    internal static void EnqueueRetainer(this TaskManager TM, ulong id)
-    {
-        TM.Enqueue(() => RetainerListHandlers.SelectRetainerByID(id));
-        TM.Enqueue(() => RetainerListHandlers.TryGetCurrentRetainer(out _));
-    }
-}
 
 internal unsafe static class RetainerListHandlers
 {
@@ -101,17 +83,6 @@ internal unsafe static class RetainerListHandlers
         }
         return false;
     }
-
-    internal static bool TryGetCurrentRetainer(out string name)
-    {
-        if (Svc.Condition[ConditionFlag.OccupiedSummoningBell] && ProperOnLogin.PlayerPresent && Svc.Objects.Where(x => x.ObjectKind == ObjectKind.Retainer).OrderBy(x => Vector3.Distance(Svc.Objects.LocalPlayer.Position, x.Position)).TryGetFirst(out var obj))
-        {
-            name = obj.Name.ToString();
-            return true;
-        }
-        name = "";
-        return false;
-    }
 }
 
 
@@ -119,14 +90,14 @@ internal unsafe static class RetainerHandlers
 {
     internal static bool? SelectQuit()
     {
-        var text = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Addon>().GetRow(2383).Text.ToDalamudString().GetText(true);
+        var text = LuminaSheets.ClientSheet<Lumina.Excel.Sheets.Addon>().GetRow(2383).Text.ToDalamudString().GetText(true);
         return TrySelectSpecificEntry(text);
     }
 
     internal static bool? SelectEntrustItems()
     {
         //2378	Entrust or withdraw items.
-        var text = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Addon>().GetRow(2378).Text.ToDalamudString().GetText(true);
+        var text = LuminaSheets.ClientSheet<Lumina.Excel.Sheets.Addon>().GetRow(2378).Text.ToDalamudString().GetText(true);
         return TrySelectSpecificEntry(text);
     }
 
@@ -170,8 +141,10 @@ internal unsafe static class RetainerHandlers
                         {
                             var label = MemoryHelper.ReadSeStringNullTerminated(new IntPtr(contextObj.String));
 
-                            if (LuminaSheets.AddonSheet[98].Text == label.TextValue) indexOfRetrieveAll = looper;
-                            if (LuminaSheets.AddonSheet[773].Text == label.TextValue) indexOfRetrieveQuantity = looper;
+                            // Compared against the game's own menu text, so this must be the client's language rather than Artisan's.
+                            var clientAddon = LuminaSheets.ClientSheet<Lumina.Excel.Sheets.Addon>();
+                            if (clientAddon.GetRow(98).Text == label.TextValue) indexOfRetrieveAll = looper;
+                            if (clientAddon.GetRow(773).Text == label.TextValue) indexOfRetrieveQuantity = looper;
 
                             looper++;
                         }
@@ -205,26 +178,6 @@ internal unsafe static class RetainerHandlers
             Svc.Log.Debug($"{value}");
             Callback.Fire(numeric, true, value);
             return true;
-        }
-        return false;
-    }
-    internal static bool? ClickCloseEntrustWindow()
-    {
-        //13530	Close Window
-        var text = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Addon>().GetRow(13530).Text.ToDalamudString().GetText();
-        if (TryGetAddonByName<AtkUnitBase>("RetainerItemTransferProgress", out var addon) && IsAddonReady(addon))
-        {
-            var button = addon->GetComponentButtonById(9);// (AtkComponentButton*)addon->UldManager.NodeList[2]->GetComponent();
-            var nodetext =  button->GetTextNodeById(2)->NodeText.GetText();
-            if (nodetext == text && button->AtkResNode->IsVisible() && button->IsEnabled && RetainerInfo.GenericThrottle)
-            {
-                button->ClickAddonButton(addon);
-                return true;
-            }
-        }
-        else
-        {
-            RetainerInfo.RethrottleGeneric();
         }
         return false;
     }

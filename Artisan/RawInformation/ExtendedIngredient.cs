@@ -3,14 +3,11 @@ using Artisan.IPC;
 using Artisan.Universalis;
 using Dalamud.Interface.Textures.TextureWraps;
 using ECommons;
-using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
-using OtterGui;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace Artisan.RawInformation
 {
@@ -26,7 +23,6 @@ namespace Artisan.RawInformation
         public Item Data;
         public TerritoryType GatherZone;
         public IDalamudTextureWrap? Icon;
-        public int MaterialIndex;
         public NewCraftingList OriginList;
         public Dictionary<uint, int> OriginListMaterials;
         public int Required;
@@ -54,7 +50,7 @@ namespace Artisan.RawInformation
             if (LuminaSheets.RetainerVentureItemIds!.Contains(ItemId) || DropSources.HasDrop(ItemId)) Sources.Add(5);
 
             if (Sources.Count == 0) Sources.Add(-1);
-            GatherZone = Svc.Data.Excel.GetSheet<TerritoryType>()!.GetRow(1);
+            GatherZone = LuminaSheets.Sheet<TerritoryType>()!.GetRow(1);
             TimedNode = false;
             if (LuminaSheets.GatheringItemByItemId.TryGetValue(Data.RowId, out var gatheringItemId))
             {
@@ -62,7 +58,7 @@ namespace Artisan.RawInformation
                 {
                     if (LuminaSheets.GatheringPointByBase!.TryGetValue(hiddenItems.NodeId, out var gatherpoint))
                     {
-                        var transient = Svc.Data.Excel.GetSheet<GatheringPointTransient>().GetRow(gatherpoint.RowId);
+                        var transient = LuminaSheets.Sheet<GatheringPointTransient>().GetRow(gatherpoint.RowId);
                         if (transient.GatheringRarePopTimeTable.RowId > 0)
                             TimedNode = true;
 
@@ -77,7 +73,7 @@ namespace Artisan.RawInformation
                         if (GatherZone.RowId != 1) break;
                         if (LuminaSheets.GatheringPointByBase!.TryGetValue(pointBase.RowId, out var gatherpoint))
                         {
-                            var transient = Svc.Data.Excel.GetSheet<GatheringPointTransient>().GetRow(gatherpoint.RowId);
+                            var transient = LuminaSheets.Sheet<GatheringPointTransient>().GetRow(gatherpoint.RowId);
                             if (transient.GatheringRarePopTimeTable.RowId > 0)
                                 TimedNode = true;
 

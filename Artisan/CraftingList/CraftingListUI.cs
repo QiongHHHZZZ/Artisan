@@ -4,180 +4,37 @@ using Artisan.GameInterop;
 using Artisan.IPC;
 using Artisan.RawInformation;
 using Artisan.RawInformation.Character;
-using Artisan.UI;
-using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Colors;
-using Dalamud.Interface.Utility.Raii;
 using ECommons;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
-using ECommons.ImGuiMethods;
-using ECommons.Reflection;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
-using System.Threading.Tasks;
 
 namespace Artisan.CraftingLists
 {
-    internal class CraftingListUI
+    internal partial class CraftingListUI
     {
-        internal static string Search = string.Empty;
         public static unsafe InventoryManager* invManager = InventoryManager.Instance();
         public static ConcurrentDictionary<Recipe, bool> CraftableItems = new();
-        internal static ConcurrentDictionary<int, int> SelectedRecipeRawIngredients = new();
-        internal static bool keyboardFocus = true;
-        internal static string newListName = string.Empty;
         internal static NewCraftingList selectedList = new();
-        internal static List<uint> jobs = new();
-        internal static List<int> rawIngredientsList = new();
-        internal static ConcurrentDictionary<int, int> subtableList = new();
-        internal static List<int> listMaterials = new();
-        internal static ConcurrentDictionary<int, int> listMaterialsNew = new();
         public static bool Processing;
         public static uint CurrentProcessedItem;
         public static int CurrentProcessedItemIndex;
         public static int CurrentProcessedItemCount;
         public static int CurrentProcessedItemListCount;
-        private static readonly ListFolders UserListsUI = new(P.Config.NewCraftingLists);
-
-        private static bool GatherBuddy => DalamudReflector.TryGetDalamudPlugin("GatherBuddy", out var gb, false, true);
-
-        private static bool ItemVendor => DalamudReflector.TryGetDalamudPlugin("Item Vendor Location", out var ivl, false, true);
-
-        private static bool MonsterLookup => DalamudReflector.TryGetDalamudPlugin("Monster Loot Hunter", out var mlh, false, true);
-
-        internal static void Draw()
-        {
-            try
-            {
-                ImGui.TextWrapped(L10n.Tr("Crafting lists are a fantastic way to queue up different crafts and have them craft one-by-one. Create a list by importing from Teamcraft using the button at the bottom, or click the '+' icon and give your list a name. You can also right click an item from the game's recipe menu to either add it to a new list if one is not selected, or to create a new list with it as the first item if a list is not selected."));
-
-                ImGui.Dummy(new Vector2(0, 14f));
-                ImGui.TextWrapped(L10n.Tr("Left click a list to open the editor. Right click a list to select it without opening the editor."));
-
-                ImGui.Separator();
-
-                DrawListOptions();
-                ImGui.Spacing();
-            }
-            catch { }
-        }
-
-        private static void DrawListOptions()
-        {
-
-            ImGui.BeginChild("ListsSelector", new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y - 200f));
-            if (ImGui.BeginTabBar("##ListsTabBar"))
-            {
-                if (ImGui.BeginTabItem(L10n.Tr("User Lists")))
-                {
-                    UserListsUI.DrawLocalized(ImGui.GetContentRegionAvail().X);
-                    ImGui.EndTabItem();
-                }
-                if (ImGui.BeginTabItem(L10n.Tr("Premade Lists")))
-                {
-                    try
-                    {
-                        P.PremadeLists.PremadesUI?.DrawLocalized(ImGui.GetContentRegionAvail().X);
-                    }
-                    catch { }
-                    ImGui.EndTabItem();
-                }
-            }
-            ImGui.EndChild();
-
-            ImGui.BeginChild("ListButtons", new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y - 95f));
-            if (selectedList.ID != 0)
-            {
-                if (Endurance.Enable || Processing)
-                    ImGui.BeginDisabled();
-
-                if (ImGui.Button(L10n.Tr("Start Crafting List"), new Vector2(ImGui.GetContentRegionAvail().X, 30)))
-                {
-                    StartList();
-                }
-
-                if (RetainerInfo.ATools)
-                {
-                    if (RetainerInfo.TM.IsBusy)
-                    {
-                        if (ImGui.Button(L10n.Tr("Abort Collecting From Retainer"), new Vector2(ImGui.GetContentRegionAvail().X, 30)))
-                        {
-                            RetainerInfo.TM.Abort();
-                        }
-                    }
-                    else
-                    {
-                        bool disable = !Player.Available ? false : RetainerInfo.GetReachableRetainerBell() == null;
-                        using (ImRaii.Disabled(disable))
-                        {
-                            if (ImGui.Button(L10n.Tr("Restock Inventory From Retainers"), new Vector2(ImGui.GetContentRegionAvail().X, 30)))
-                            {
-                                Task.Run(() => RetainerInfo.RestockFromRetainers(selectedList));
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    if (!RetainerInfo.AToolsInstalled)
-                        ImGuiEx.TextCentered(ImGuiColors.DalamudYellow, L10n.Tr("Please install Allagan Tools for retainer features."));
-
-                    if (RetainerInfo.AToolsInstalled && !RetainerInfo.AToolsEnabled)
-                        ImGuiEx.TextCentered(ImGuiColors.DalamudYellow, L10n.Tr("Please enable Allagan Tools for retainer features."));
-                }
-
-
-                if (Endurance.Enable || Processing)
-                    ImGui.EndDisabled();
-            }
-
-            if (ImGui.Button(L10n.Tr("Import List From Clipboard (Artisan Export)"), new Vector2(ImGui.GetContentRegionAvail().X, 30)))
-            {
-                try
-                {
-                    var clipboard = ImGui.GetClipboardText();
-                    if (clipboard != string.Empty)
-                    {
-                        if (clipboard.TryParseJson<NewCraftingList>(out var import))
-                        {
-                            import.IsPremade = false;
-                            import.SetID();
-                            import.Save(true);
-                        }
-                        else
-                        {
-                            Notify.Error(L10n.Tr("Invalid import string."));
-                        }
-                    }
-                    else
-                    {
-                        Notify.Error(L10n.Tr("Clipboard is empty."));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ex.Log();
-                }
-            }
-
-
-            ImGui.EndChild();
-
-            ImGui.BeginChild("TeamCraftSection", new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y - 5f), false);
-            Teamcraft.DrawTeamCraftListButtons();
-            ImGui.EndChild();
-        }
-
         public static void StartList()
         {
             CraftingListFunctions.Materials = null;
             CraftingListFunctions.CurrentIndex = 0;
+            // Forget the last run's item, so a list that starts with the same one counts from 1 again
+            CurrentProcessedItem = 0;
+            CurrentProcessedItemIndex = 0;
+            CurrentProcessedItemCount = 0;
+            CurrentProcessedItemListCount = 0;
             selectedList.ExpandedList.Clear();
             foreach (var r in selectedList.Recipes)
             {
@@ -194,26 +51,74 @@ namespace Artisan.CraftingLists
                 window.IsOpen = false;
 
 
-            CraftingListFunctions.ListEndTime = GetListTimer(selectedList);
-            Crafting.CraftFinished += UpdateListTimer;
+            BuildSchedule();
             Processing = true;
             Endurance.ToggleEndurance(false);
         }
 
-        public static void UpdateListTimer(Recipe? recipe, CraftState craft, StepState finalStep, bool cancelled)
-        {
-            Task.Run(() =>
-            {
-                TimeSpan output = new();
-                for (int i = CraftingListFunctions.CurrentIndex; i < selectedList.ExpandedList.Count; i++)
-                {
-                    var item = selectedList.ExpandedList[i];
-                    var options = selectedList.Recipes.First(x => x.ID == item).ListItemOptions;
-                    output = output.Add(GetCraftDuration(item, (options?.NQOnly ?? false))).Add(TimeSpan.FromSeconds(1));
-                }
+        /// <summary>How long one quick synthesis takes, with the pause before the next.</summary>
+        internal static readonly TimeSpan QuickSynthDuration = TimeSpan.FromSeconds(3);
 
-                CraftingListFunctions.ListEndTime = output;
-            });
+        // What is still to come from each position in the list onwards, as predicted when the list started.
+        // Entry i covers the crafts at i and after it; the last entry is the end of the list, with nothing left.
+        private static (TimeSpan[] Solved, int[] SolvedCount, TimeSpan[] Quick) schedule = ([TimeSpan.Zero], [0], [TimeSpan.Zero]);
+
+        /// <summary>Predicts every craft in the list once, so the time left can be read off as the list goes.</summary>
+        internal static void BuildSchedule()
+        {
+            var items = selectedList.ExpandedList;
+            var solved = new TimeSpan[items.Count + 1];
+            var solvedCount = new int[items.Count + 1];
+            var quick = new TimeSpan[items.Count + 1];
+
+            // Null for a recipe that will be quick synthesised
+            var durations = new Dictionary<uint, TimeSpan?>();
+            for (var i = items.Count - 1; i >= 0; i--)
+            {
+                if (!durations.TryGetValue(items[i], out var duration))
+                    durations[items[i]] = duration = PredictedDuration(items[i]);
+
+                (solved[i], solvedCount[i], quick[i]) = (solved[i + 1], solvedCount[i + 1], quick[i + 1]);
+                if (duration is { } time)
+                {
+                    solved[i] += time;
+                    solvedCount[i]++;
+                }
+                else
+                    quick[i] += QuickSynthDuration;
+            }
+
+            schedule = (solved, solvedCount, quick);
+        }
+
+        private static TimeSpan? PredictedDuration(uint recipeId)
+        {
+            try
+            {
+                var recipe = LuminaSheets.RecipeSheet[recipeId];
+                var options = selectedList.Recipes.FirstOrDefault(x => x.ID == recipeId)?.ListItemOptions;
+                if ((options?.NQOnly ?? false) && recipe.CanQuickSynth && P.ri.HasRecipeCrafted(recipeId))
+                    return null;
+
+                return GetCraftDuration(recipeId, false);
+            }
+            catch
+            {
+                return TimeSpan.Zero;
+            }
+        }
+
+        /// <summary>
+        ///     What is left of the list from <paramref name="index"/> onwards: the predicted time of the crafts a
+        ///     solver will run and how many of those there are, and the time the quick syntheses will take.
+        /// </summary>
+        internal static (TimeSpan Solved, int SolvedCount, TimeSpan Quick) ScheduleFrom(int index)
+        {
+            if (schedule.Solved.Length != selectedList.ExpandedList.Count + 1)
+                BuildSchedule();
+
+            index = Math.Clamp(index, 0, schedule.Solved.Length - 1);
+            return (schedule.Solved[index], schedule.SolvedCount[index], schedule.Quick[index]);
         }
 
         public static TimeSpan GetListTimer(NewCraftingList selectedList)
@@ -230,12 +135,13 @@ namespace Artisan.CraftingLists
                         P.Config.Save();
                     }
                     if (item.ListItemOptions.Skipping) continue;
+
                     var count = item.Quantity;
-                    var options = item.ListItemOptions;
-                    if (GetCraftDuration(item.ID, (options?.NQOnly ?? false)) == TimeSpan.Zero)
+                    var duration = GetCraftDuration(item.ID, item.ListItemOptions.NQOnly);
+                    if (duration == TimeSpan.Zero)
                         output = TimeSpan.Zero;
                     else
-                        output = output.Add(GetCraftDuration(item.ID, (options?.NQOnly ?? false)) * count).Add(TimeSpan.FromSeconds(1 * count));
+                        output = output.Add(duration * count).Add(TimeSpan.FromSeconds(count));
                 }
 
                 return output;
@@ -257,131 +163,65 @@ namespace Artisan.CraftingLists
             stats.AddConsumables(new(config.RequiredFood, config.RequiredFoodHQ), new(config.RequiredPotion, config.RequiredPotionHQ), CharacterInfo.FCCraftsmanshipbuff);
             var craft = Crafting.BuildCraftStateForRecipe(stats, (Job)((uint)Job.CRP + recipe.CraftType.RowId), recipe);
             var solver = CraftingProcessor.GetSolverForRecipe(config, craft).CreateSolver(craft);
-            if (solver != null)
-            {
-                var time = SolverUtils.EstimateCraftTime(solver, craft, 0);
-
-                return time;
-            }
-            return TimeSpan.Zero;
-        }
-
-        private static void DrawNewListPopup()
-        {
-            if (ImGui.BeginPopup("NewCraftingList"))
-            {
-                if (keyboardFocus)
-                {
-                    ImGui.SetKeyboardFocusHere();
-                    keyboardFocus = false;
-                }
-
-                if (ImGui.InputText($"{L10n.Tr("List Name")}###listName", ref newListName, 100, ImGuiInputTextFlags.EnterReturnsTrue) && newListName.Any())
-                {
-                    NewCraftingList newList = new();
-                    newList.Name = newListName;
-                    newList.SetID();
-                    newList.Save(true);
-
-                    newListName = string.Empty;
-                    ImGui.CloseCurrentPopup();
-                }
-
-                ImGui.EndPopup();
-            }
+            return solver is null ? TimeSpan.Zero : SolverUtils.EstimateCraftTime(solver, craft, 0);
         }
 
         public static void AddAllSubcrafts(Recipe SelectedRecipe, NewCraftingList selectedList, int amounts = 1, int loops = 1)
         {
-            foreach (var subItem in SelectedRecipe!.Ingredients().Where(x => x.Amount > 0))
+            if (LuminaSheets.RecipeSheet is { } recSheet)
             {
-                var craftType = SelectedRecipe.CraftType;
-                var subRecipe = CraftingListHelpers.GetIngredientRecipe(subItem.Item.RowId, (int)craftType.RowId);
-                if (subRecipe != null)
+                foreach (var subItem in SelectedRecipe!.Ingredients().Where(x => x.Amount > 0))
                 {
-                    AddAllSubcrafts(subRecipe.Value, selectedList, subItem.Amount * amounts, loops);
-
-                    var quant = Math.Ceiling(subItem.Amount / (double)subRecipe.Value.AmountResult * loops * amounts);
-                    if (selectedList.Recipes.Any(x => x.ID == subRecipe.Value.RowId))
+                    int craftType = (int)SelectedRecipe.CraftType.RowId;
+                    if (selectedList.Recipes.TryGetFirst(x => recSheet.TryGetValue(x.ID, out var rec) && rec.ItemResult.RowId == subItem.Item.RowId, out var dupe))
                     {
-                        selectedList.Recipes.First(x => x.ID == subRecipe.Value.RowId).Quantity += (int)quant;
+                        craftType = (int)LuminaSheets.RecipeSheet[dupe.ID].CraftType.RowId;
+                        Svc.Log.Debug($"Found dupe {dupe.ID.NameOfRecipe()} with craft type {craftType}");
                     }
-                    else
+
+                    var subRecipe = CraftingListHelpers.GetIngredientRecipe(subItem.Item.RowId, craftType);
+                    if (subRecipe != null)
                     {
-                        Svc.Log.Debug($"Adding as new {subRecipe.Value.RowId.NameOfRecipe()}");
-                        selectedList.Recipes.Add(new() { ID = subRecipe.Value.RowId, Quantity = (int)quant });
-                    }
-                }
-            }
-        }
+                        AddAllSubcrafts(subRecipe.Value, selectedList, subItem.Amount * amounts, loops);
 
-
-        private static void AddRecipeIngredientsToList(Recipe? recipe, ref List<int> ingredientList, bool addSubList = true, NewCraftingList? selectedList = null)
-        {
-            try
-            {
-                if (recipe == null) return;
-
-                foreach (var ing in recipe.Value.Ingredients().Where(x => x.Amount > 0 && x.Item.RowId != 0))
-                {
-                    var name = LuminaSheets.ItemSheet[ing.Item.RowId].Name.ToString();
-                    CraftingListHelpers.SelectedRecipesCraftable[ing.Item.RowId] = LuminaSheets.RecipeSheet!.Any(x => x.Value.ItemResult.Value.Name.ToDalamudString().ToString() == name);
-
-                    for (int i = 1; i <= ing.Amount; i++)
-                    {
-                        ingredientList.Add((int)ing.Item.RowId);
-                        if (CraftingListHelpers.GetIngredientRecipe(ing.Item.RowId)!.Value.RowId != 0 && addSubList)
+                        var quant = Math.Ceiling(subItem.Amount / (double)subRecipe.Value.AmountResult * loops * amounts);
+                        if (selectedList.Recipes.TryGetFirst(x => x.ID == subRecipe.Value.RowId, out var existingRecipe))
                         {
-                            AddRecipeIngredientsToList(CraftingListHelpers.GetIngredientRecipe(ing.Item.RowId), ref ingredientList);
+                            existingRecipe.Quantity += (int)quant;
+                        }
+                        else
+                        {
+                            Svc.Log.Debug($"Adding as new {subRecipe.Value.RowId.NameOfRecipe()}");
+                            selectedList.Recipes.Add(new() { ID = subRecipe.Value.RowId, Quantity = (int)quant });
                         }
                     }
                 }
             }
-            catch (Exception ex)
+            else
             {
-                Svc.Log.Error(ex, "ERROR");
+                Svc.Log.Error("Recipe sheet is null, cannot add subcrafts.");
             }
         }
 
 
         public static unsafe bool CheckForIngredients(Recipe recipe, bool fetchFromCache = true, bool checkRetainer = false)
         {
-            if (fetchFromCache)
-                if (CraftableItems.TryGetValue(recipe, out bool canCraft)) return canCraft;
+            if (fetchFromCache && CraftableItems.TryGetValue(recipe, out bool canCraft)) return canCraft;
 
             foreach (var value in recipe.Ingredients().Where(x => x.Item.RowId != 0 && x.Amount > 0))
             {
                 try
                 {
-                    int? invNumberNQ = invManager->GetInventoryItemCount(value.Item.RowId);
-                    int? invNumberHQ = invManager->GetInventoryItemCount(value.Item.RowId, true);
+                    int? inventoryCount = invManager->GetInventoryItemCount(value.Item.RowId)
+                        + invManager->GetInventoryItemCount(value.Item.RowId, true);
+                    if (checkRetainer)
+                        inventoryCount += RetainerInfo.GetRetainerItemCount(value.Item.RowId);
 
-                    if (!checkRetainer)
+                    if (value.Amount > inventoryCount)
                     {
-                        if (value.Amount > (invNumberNQ + invNumberHQ))
-                        {
-                            invNumberHQ = null;
-                            invNumberNQ = null;
-
-                            CraftableItems[recipe] = false;
-                            return false;
-                        }
+                        CraftableItems[recipe] = false;
+                        return false;
                     }
-                    else
-                    {
-                        int retainerCount = RetainerInfo.GetRetainerItemCount(value.Item.RowId);
-                        if (value.Amount > (invNumberNQ + invNumberHQ + retainerCount))
-                        {
-                            invNumberHQ = null;
-                            invNumberNQ = null;
-
-                            CraftableItems[recipe] = false;
-                            return false;
-                        }
-                    }
-
-                    invNumberHQ = null;
-                    invNumberNQ = null;
                 }
                 catch
                 {
@@ -430,14 +270,6 @@ namespace Artisan.CraftingLists
             {
                 return 0;
             }
-        }
-
-
-
-
-        public static Recipe? GetIngredientRecipe(string ingredient)
-        {
-            return LuminaSheets.RecipeSheet.Values.Any(x => x.ItemResult.Value.Name.ToDalamudString().ToString() == ingredient) ? LuminaSheets.RecipeSheet.Values.First(x => x.ItemResult.Value.Name.ToDalamudString().ToString() == ingredient) : null;
         }
     }
 }

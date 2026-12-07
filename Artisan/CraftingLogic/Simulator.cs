@@ -1,10 +1,9 @@
-﻿using Artisan.CraftingLogic.CraftData;
+﻿using Artisan.RawInformation;
 using Artisan.GameInterop;
 using Artisan.GameInterop.CSExt;
-using Artisan.RawInformation;
 using Artisan.RawInformation.Character;
+using Artisan.UI;
 using Dalamud.Interface.Colors;
-using ECommons.DalamudServices;
 using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
@@ -45,7 +44,7 @@ public static class Simulator
 
     public static string ToOutputString(this CraftStatus status)
     {
-        return UI.L10n.Tr(status.GetAttribute<DescriptionAttribute>().Description);
+        return status.GetAttribute<DescriptionAttribute>().Description;
     }
 
     public enum ExecuteResult
@@ -127,35 +126,38 @@ public static class Simulator
 
     public unsafe static string SimulatorResult(Recipe recipe, RecipeConfig config, CraftState craft, out Vector4 hintColor, bool assumeMaxStartingQuality = false)
     {
-        hintColor = ImGuiColors.DalamudWhite;
+        hintColor = Theme.Text;
         var solver = CraftingProcessor.GetSolverForRecipe(config, craft).CreateSolver(craft);
-        if (solver == null) return UI.L10n.Tr("No valid solver found.");
+        if (solver == null) return SimulatorStrings.ResultNoValidSolver;
         var startingQuality = GetStartingQuality(recipe, assumeMaxStartingQuality, craft.StatLevel);
         var time = SolverUtils.EstimateCraftTime(solver, craft, startingQuality);
         var result = SolverUtils.SimulateSolverExecution(solver, craft, startingQuality);
         var status = result != null ? Status(craft, result) : CraftStatus.InProgress;
         var hq = result != null ? Calculations.GetHQChance((float)result.Quality / craft.CraftQualityMax * 100) : 0;
 
+        string Percent(int value, int max) => ((float)value / max * 100).ToString("f0");
+        var seconds = time.TotalSeconds.ToString("f0");
+
         string solverHint = status switch
         {
-            CraftStatus.InProgress => UI.L10n.Tr("Craft did not finish (solver failed to return any more steps before finishing)."),
-            CraftStatus.FailedDurability => UI.L10n.Tr("Craft failed due to durability shortage. (P: {0:f0}%, Q: {1:f0}%)", (float)result.Progress / craft.CraftProgress * 100, (float)result.Quality / craft.CraftQualityMax * 100),
-            CraftStatus.FailedMinQuality => UI.L10n.Tr("Craft completed but didn't meet minimum quality(P: {0:f0}%, Q: {1:f0}%).", (float)result.Progress / craft.CraftProgress * 100, (float)result.Quality / craft.CraftQualityMax * 100),
-            CraftStatus.SucceededQ1 => UI.L10n.Tr("Craft completed and managed to hit 1st quality threshold in {0:f0}s.", time.TotalSeconds),
-            CraftStatus.SucceededQ2 => UI.L10n.Tr("Craft completed and managed to hit 2nd quality threshold in {0:f0}s.", time.TotalSeconds),
-            CraftStatus.SucceededQ3 => UI.L10n.Tr("Craft completed and managed to hit 3rd quality threshold in {0:f0}s!", time.TotalSeconds),
-            CraftStatus.SucceededMaxQuality => UI.L10n.Tr("Craft completed with full quality in {0:f0}s!", time.TotalSeconds),
-            CraftStatus.SucceededSomeQuality => UI.L10n.Tr("Craft completed but didn't max out quality ({0}%) in {1:f0}s", hq, time.TotalSeconds),
-            CraftStatus.SucceededNoQualityReq => UI.L10n.Tr("Craft completed, no quality required in {0:f0}s!", time.TotalSeconds),
-            CraftStatus.SucceededMetQualityReq => UI.L10n.Tr("Craft completed and minimum quality required met in {0:f0}s!", time.TotalSeconds),
-            CraftStatus.Count => UI.L10n.Tr("You shouldn't be able to see this. Report it please."),
-            _ => UI.L10n.Tr("You shouldn't be able to see this. Report it please."),
+            CraftStatus.InProgress => SimulatorStrings.ResultDidNotFinish,
+            CraftStatus.FailedDurability => string.Format(SimulatorStrings.ResultFailedDurability, Percent(result!.Progress, craft.CraftProgress), Percent(result.Quality, craft.CraftQualityMax)),
+            CraftStatus.FailedMinQuality => string.Format(SimulatorStrings.ResultFailedMinQuality, Percent(result!.Progress, craft.CraftProgress), Percent(result.Quality, craft.CraftQualityMax)),
+            CraftStatus.SucceededQ1 => string.Format(SimulatorStrings.ResultThreshold1, seconds),
+            CraftStatus.SucceededQ2 => string.Format(SimulatorStrings.ResultThreshold2, seconds),
+            CraftStatus.SucceededQ3 => string.Format(SimulatorStrings.ResultThreshold3, seconds),
+            CraftStatus.SucceededMaxQuality => string.Format(SimulatorStrings.ResultFullQuality, seconds),
+            CraftStatus.SucceededSomeQuality => string.Format(SimulatorStrings.ResultSomeQuality, hq, seconds),
+            CraftStatus.SucceededNoQualityReq => string.Format(SimulatorStrings.ResultNoQualityRequired, seconds),
+            CraftStatus.SucceededMetQualityReq => string.Format(SimulatorStrings.ResultMetQualityRequired, seconds),
+            CraftStatus.Count => SimulatorStrings.ResultShouldNotSee,
+            _ => SimulatorStrings.ResultShouldNotSee,
         };
 
 
-        hintColor = status switch
+        hintColor = Theme.Readable(status switch
         {
-            CraftStatus.InProgress => ImGuiColors.DalamudWhite,
+            CraftStatus.InProgress => Theme.Text,
             CraftStatus.FailedDurability => ImGuiColors.DalamudRed,
             CraftStatus.FailedMinQuality => ImGuiColors.DalamudRed,
             CraftStatus.SucceededQ1 => new Vector4(0.7f, 0.5f, 0.5f, 1f),
@@ -165,9 +167,9 @@ public static class Simulator
             CraftStatus.SucceededSomeQuality => new Vector4(1 - (hq / 100f), 0 + (hq / 100f), 1 - (hq / 100f), 255),
             CraftStatus.SucceededNoQualityReq => ImGuiColors.ParsedGreen,
             CraftStatus.SucceededMetQualityReq => ImGuiColors.ParsedGreen,
-            CraftStatus.Count => ImGuiColors.DalamudWhite,
-            _ => ImGuiColors.DalamudWhite,
-        };
+            CraftStatus.Count => Theme.Text,
+            _ => Theme.Text,
+        });
 
         return solverHint;
     }
@@ -177,7 +179,7 @@ public static class Simulator
         var rd = RecipeNoteRecipeData.Ptr();
         var re = rd != null ? rd->FindRecipeById(recipe.RowId) : null;
         var shqf = (float)recipe.MaterialQualityFactor / 100;
-        var lt = recipe.Number == 0 && characterLevel < 100 ? Svc.Data.GetExcelSheet<RecipeLevelTable>().First(x => x.ClassJobLevel == characterLevel) : recipe.RecipeLevelTable.Value;
+        var lt = recipe.Number == 0 && characterLevel < 100 ? LuminaSheets.Sheet<RecipeLevelTable>().First(x => x.ClassJobLevel == characterLevel) : recipe.RecipeLevelTable.Value;
         var startingQuality = assumeMaxStartingQuality ? (int)(Calculations.RecipeMaxQuality(recipe, lt) * shqf) : re != null ? Calculations.GetStartingQuality(recipe, re->GetAssignedHQIngredients(), lt) : 0;
         return startingQuality;
     }
@@ -201,7 +203,9 @@ public static class Simulator
         {
             if (next.Quality != step.Quality)
                 ++next.IQStacks;
-            if (action is Skills.PreciseTouch or Skills.PreparatoryTouch or Skills.Reflect or Skills.RefinedTouch)
+            // Refined Touch only gets its extra stack as a combo, i.e. straight after Basic Touch
+            if (action is Skills.PreciseTouch or Skills.PreparatoryTouch or Skills.Reflect
+                || (action == Skills.RefinedTouch && step.PrevComboAction == Skills.BasicTouch))
                 ++next.IQStacks;
             if (next.IQStacks > 10)
                 next.IQStacks = 10;
@@ -332,25 +336,26 @@ public static class Simulator
         {
             reason = action switch
             {
-                Skills.IntensiveSynthesis or Skills.PreciseTouch or Skills.TricksOfTrade => UI.L10n.Tr("当前状态不是好/极好，且未激活 {0}。", Skills.HeartAndSoul.NameOfAction()),
-                Skills.PrudentSynthesis or Skills.PrudentTouch => UI.L10n.Tr("你当前有 {0} 生效。", Skills.WasteNot.NameOfAction()),
-                Skills.MuscleMemory or Skills.Reflect => UI.L10n.Tr("你不在制作的第一步。"),
-                Skills.TrainedFinesse => UI.L10n.Tr("你的 {1} 层数少于 {0}。", 10, Buffs.InnerQuiet.NameOfBuff()),
-                Skills.ByregotsBlessing => UI.L10n.Tr("你的 {0} 层数为 0。", Buffs.InnerQuiet.NameOfBuff()),
-                Skills.TrainedEye => craft.CraftExpert ? UI.L10n.Tr("这是专家配方。") : step.Index != 1 ? UI.L10n.Tr("你不在制作的第一步。") : UI.L10n.Tr("配方等级并未比你的当前等级低至少 10 级。"),
-                Skills.Manipulation => UI.L10n.Tr("你尚未解锁 {0}。", Skills.Manipulation.NameOfAction()),
-                Skills.CarefulObservation => craft.Specialist ? Crafting.DelineationCount() == 0 ? UI.L10n.Tr("你的能工巧匠图纸已用完。") : UI.L10n.Tr("你已经使用过 {0} {1} 次。", Skills.CarefulObservation.NameOfAction(), 3) : UI.L10n.Tr("你不是专家。"),
-                Skills.HeartAndSoul => craft.Specialist ? Crafting.DelineationCount() == 0 ? UI.L10n.Tr("你的能工巧匠图纸已用完。") : UI.L10n.Tr("{0} 已不再可用于本次制作。", Skills.HeartAndSoul.NameOfAction()) : UI.L10n.Tr("你不是专家。"),
-                Skills.TrainedPerfection => UI.L10n.Tr("你已经使用过 {0}。", Skills.TrainedPerfection.NameOfAction()),
-                Skills.DaringTouch => UI.L10n.Tr("{0} 未成功。", Skills.HastyTouch.NameOfAction()),
-                Skills.QuickInnovation => !craft.Specialist ? UI.L10n.Tr("你不是专家。") : Crafting.DelineationCount() == 0 ? UI.L10n.Tr("你的能工巧匠图纸已用完。") : step.QuickInnoLeft == 0 ? UI.L10n.Tr("{0} 已不再可用于本次制作。", Skills.QuickInnovation.NameOfAction()) : step.InnovationLeft > 0 ? UI.L10n.Tr("你有一个 {0} 增益。", Buffs.Innovation.NameOfBuff()) : "",
-                Skills.MaterialMiracle => !craft.MissionHasMaterialMiracle ? UI.L10n.Tr("本次制作不能使用 {0}。", Skills.MaterialMiracle.NameOfAction()) : step.MaterialMiracleActive ? UI.L10n.Tr("{0} 已经生效。", Skills.MaterialMiracle.NameOfAction()) : step.MaterialMiracleCharges == 0 ? UI.L10n.Tr("你已没有更多 {0} 次数。", Skills.MaterialMiracle.NameOfAction()) : "",
-                Skills.SteadyHand => !craft.MissionHasSteadyHand ? UI.L10n.Tr("本次制作不能使用 {0}。", Skills.SteadyHand.NameOfAction()) : step.SteadyHandCharges == 0 ? UI.L10n.Tr("你已没有更多 {0} 次数。", Skills.SteadyHand.NameOfAction()) : "",
+                Skills.IntensiveSynthesis or Skills.PreciseTouch or Skills.TricksOfTrade => "Condition is not Good/Excellent or Heart and Soul is not active",
+                Skills.PrudentSynthesis or Skills.PrudentTouch => "You have a Waste Not buff",
+                Skills.MuscleMemory or Skills.Reflect => "You are not on the first step of the craft",
+                Skills.TrainedFinesse => "You have less than 10 Inner Quiet stacks",
+                Skills.ByregotsBlessing => "You have 0 Inner Quiet stacks",
+                Skills.TrainedEye => craft.CraftExpert ? "Craft is expert" : step.Index != 1 ? "You are not on the first step of the craft" : "Craft is not 10 or more levels lower than your current level",
+                Skills.Manipulation => "You haven't unlocked Manipulation",
+                Skills.CarefulObservation => craft.Specialist ? Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : $"You already used Careful Observation 3 times" : "You are not a specialist",
+                Skills.HeartAndSoul => craft.Specialist ? Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : "You don't have Heart & Soul available anymore for this craft" : "You are not a specialist",
+                Skills.TrainedPerfection => "You have already used Trained Perfection",
+                Skills.DaringTouch => "Hasty Touch did not succeed",
+                Skills.QuickInnovation => !craft.Specialist ? "You are not a specialist" : Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : step.QuickInnoLeft == 0 ? "You don't have Quick Innovation available anymore for this craft" : step.InnovationLeft > 0 ? "You have an Innovation buff" : "",
+                Skills.MaterialMiracle => !craft.MissionHasMaterialMiracle ? "This craft cannot use Material Miracle" : step.MaterialMiracleActive ? "You already have Material Miracle active" : step.MaterialMiracleCharges == 0 ? "You have no more Material Miracle charges" : "",
+                Skills.SteadyHand => !craft.MissionHasSteadyHand ? "This craft cannot use Steady Hand" : step.SteadyHandCharges == 0 ? "You have no more Steady Hand charges" : "",
+                // Anything else can only be unusable for lack of CP or level; the CP case is named below
                 _ => "",
             };
 
             if (step.RemainingCP < GetCPCost(step, action))
-                reason = UI.L10n.Tr("制作力不足。");
+                reason = "You have not enough CP.";
 
             return true;
         }
@@ -542,26 +547,6 @@ public static class Simulator
                 return (Condition)i;
         }
         return Condition.Normal;
-    }
-
-    public static ConditionFlags ConditionToFlag(this Condition condition)
-    {
-        return condition switch
-        {
-            Condition.Normal => ConditionFlags.Normal,
-            Condition.Good => ConditionFlags.Good,
-            Condition.Excellent => ConditionFlags.Excellent,
-            Condition.Poor => ConditionFlags.Poor,
-            Condition.Centered => ConditionFlags.Centered,
-            Condition.Sturdy => ConditionFlags.Sturdy,
-            Condition.Pliant => ConditionFlags.Pliant,
-            Condition.Malleable => ConditionFlags.Malleable,
-            Condition.Primed => ConditionFlags.Primed,
-            Condition.GoodOmen => ConditionFlags.GoodOmen,
-            Condition.Robust => ConditionFlags.Robust,
-            Condition.Unknown => throw new NotImplementedException(),
-            _ => throw new NotImplementedException(),
-        };
     }
 
 }

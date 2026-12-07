@@ -1,21 +1,16 @@
 {
-  "Author": "Taurenkey (Puni.sh), QiongHHHZZZ(汉化&适配)",
+  "Author": "Taurenkey (Puni.sh)",
   "Name": "Artisan",
-  "Punchline": "一个“简单”的制作插件。",
-  "Description": "一体化制作插件。",
+  "Punchline": "A 'simple' crafting plugin.",
+  "Description": "The all-in-one crafting plugin.",
   "InternalName": "Artisan",
-  "AssemblyVersion": "4.0.5.27000",
   "ApplicableVersion": "any",
-  "IconUrl": "https://raw.githubusercontent.com/QiongHHHZZZ/DalamudPlugins/main/icons/artisan.png",
+  "IconUrl": "https://s3.puni.sh/media/plugin/6/icon-3h8wd5b9qr.png",
   "Tags": [
     "crafting"
   ],
-  "RepoUrl": "https://github.com/QiongHHHZZZ/Artisan",
+  "RepoUrl": "https://github.com/PunishXIV/Artisan",
   "DalamudApiLevel": 15,
-  "LoadPriority": 0,
-  "AcceptsFeedback": true,
-  "DownloadLinkInstall": "https://github.com/QiongHHHZZZ/Artisan/releases/download/v4.0.5.27000/Artisan.zip",
-  "DownloadLinkUpdate": "https://github.com/QiongHHHZZZ/Artisan/releases/download/v4.0.5.27000/Artisan.zip",
   "DownloadLinkTesting": "https://love.puni.sh/plugins/Artisan/Testing/latest.zip",
-  "ChangeLog": "- 同步上游 4.0.5.27。\n- 配方日志 / 收藏品 / 工房 / 供给任务的列表按钮改用游戏原生按钮（KTK），支持 Shift 追加子配方。\n- 新增“补充库存”（Restock）相关逻辑。\n- 修复原生 UI 缩放问题。\n- 基础 UI 元素可读性优化。\n- 补充新增按钮与提示的中文翻译。"
+  "ChangeLog": "- Check out the \"What's new\" button in the main window for details."
 }
