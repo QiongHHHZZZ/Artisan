@@ -4,7 +4,7 @@
   "Punchline": "一个“简单”的制作插件。",
   "Description": "一体化制作插件。",
   "InternalName": "Artisan",
-  "AssemblyVersion": "5.0.0.100",
+  "AssemblyVersion": "5.0.1.0",
   "ApplicableVersion": "any",
   "IconUrl": "https://raw.githubusercontent.com/QiongHHHZZZ/DalamudPlugins/main/icons/artisan.png",
   "Tags": [
@@ -14,8 +14,8 @@
   "DalamudApiLevel": 15,
   "LoadPriority": 0,
   "AcceptsFeedback": true,
-  "DownloadLinkInstall": "https://github.com/QiongHHHZZZ/Artisan/releases/download/v5.0.0.100/Artisan.zip",
-  "DownloadLinkUpdate": "https://github.com/QiongHHHZZZ/Artisan/releases/download/v5.0.0.100/Artisan.zip",
+  "DownloadLinkInstall": "https://github.com/QiongHHHZZZ/Artisan/releases/download/v5.0.1.0/Artisan.zip",
+  "DownloadLinkUpdate": "https://github.com/QiongHHHZZZ/Artisan/releases/download/v5.0.1.0/Artisan.zip",
   "DownloadLinkTesting": "https://love.puni.sh/plugins/Artisan/Testing/latest.zip",
   "ChangeLog": "- 同步上游 5.0。\n- 界面全面改版，各标签页布局重新整理，专家求解器与模拟器标签页完全重做。\n- 内置多语言支持：德语、法语、日语、韩语、简体中文、繁体中文，默认跟随 Dalamud 语言，可在设置中切换。\n- 制作清单编辑器重做；材料标签页会按来源分组，显示还缺什么、去哪里获取。\n- 启动清单时若中间会缺少半成品，会先行提示并支持一键补齐。\n- 雇员补货支持在视野内自动走到召唤铃（需要 vnavmesh）。\n- 运行时窗口新增按实际速度估算的剩余时间。\n- 宏编辑器支持边写边模拟，逐步显示剩余 CP 与耐久。\n- 新增 Artisan 风格的下一个动作弹窗，可自由移动与设置停留时间。\n- 制作窗口新增精简模式，只显示标题与状态。\n- 改善手柄操作，可用手柄浏览原生按钮与输入框。\n- 脚本求解器已移除（原功能已损坏且过于复杂）。\n- 补全 5.0 新增界面的中文翻译。"
 }
