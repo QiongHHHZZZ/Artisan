@@ -479,9 +479,9 @@ internal static class Widgets {
         TopHighlight(draw, min, max, rounding);
 
         var glyph = icon.ToIconString();
-        using (ImRaii.PushFont(UiBuilder.IconFont)) {
-            var glyphSize = ImGui.CalcTextSize(glyph) * 1.25f;
-            draw.AddText(ImGui.GetFont(), ImGui.GetFontSize() * 1.25f, centre - glyphSize / 2f, Theme.U32(Theme.Accent), glyph);
+        using (Fonts.LargeIcon.Push()) {
+            var glyphSize = ImGui.CalcTextSize(glyph);
+            draw.AddText(centre - glyphSize / 2f, Theme.U32(Theme.Accent), glyph);
         }
 
         ImGui.Dummy(new Vector2(tile));
@@ -489,14 +489,16 @@ internal static class Widgets {
 
         ImGui.BeginGroup();
         {
-            // The name, larger than body text; drawn by hand since there is only the one font size to hand
-            const float titleScale = 1.35f;
-            var titleSize = ImGui.CalcTextSize(title) * titleScale;
+            // The name, larger than body text, in a font built at that size so it stays sharp
+            Vector2 titleSize;
+            using (Fonts.Title.Push())
+                titleSize = ImGui.CalcTextSize(title);
             var titlePos = ImGui.GetCursorScreenPos();
             // Alone, the name sits level with the middle of the tile
             if (string.IsNullOrEmpty(intro))
                 titlePos.Y += MathF.Max(0f, (tile - titleSize.Y) / 2f);
-            draw.AddText(ImGui.GetFont(), ImGui.GetFontSize() * titleScale, titlePos, Theme.U32(Theme.Text), title);
+            using (Fonts.Title.Push())
+                draw.AddText(titlePos, Theme.U32(Theme.Text), title);
             ImGui.Dummy(new Vector2(titleSize.X, titlePos.Y - ImGui.GetCursorScreenPos().Y + titleSize.Y));
 
             if (!string.IsNullOrEmpty(intro)) {
@@ -650,6 +652,35 @@ internal static class Widgets {
             using (ImRaii.TextWrapPos(ImGui.GetFontSize() * 35f))
                 ImGui.TextUnformatted(text);
         }
+    }
+
+    /// <summary>
+    ///     A small icon button at the end of a list row, faint until the row (<paramref name="rowHover"/>) or the
+    ///     button itself is hovered. True when clicked.
+    /// </summary>
+    public static bool RowIcon(string id, FontAwesomeIcon icon, string tooltip, float size, Vector4 colour, float rowHover) {
+        var pos = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton(id, new Vector2(size));
+        var hovered = ImGui.IsItemHovered();
+        var hoverT = Anim.ForItem(Anim.Hover, hovered);
+        if (hovered) {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            ImGui.SetTooltip(tooltip);
+        }
+
+        var draw = ImGui.GetWindowDrawList();
+        if (hoverT > 0.01f)
+            draw.AddRectFilled(pos, pos + new Vector2(size), Theme.U32(colour with { W = 0.16f * hoverT }), Theme.Px(Theme.Radius.Sm));
+
+        var glyph = icon.ToIconString();
+        using (ImRaii.PushFont(UiBuilder.IconFont)) {
+            var g = ImGui.CalcTextSize(glyph);
+            var visible = MathF.Max(rowHover * 0.7f, hoverT);
+            draw.AddText(pos + (new Vector2(size) - g) / 2f, Theme.U32(Theme.Lerp(Theme.TextMuted, colour, hoverT) with { W = MathF.Max(0.25f, visible) }), glyph);
+        }
+
+        if (HasNavFocus()) FocusRing(pos, pos + new Vector2(size), Theme.Px(Theme.Radius.Sm));
+        return clicked;
     }
 
     private static bool _searchFocusRequested;

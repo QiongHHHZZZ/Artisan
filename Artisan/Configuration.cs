@@ -16,7 +16,9 @@ namespace Artisan
     [Serializable]
     public class Configuration : IPluginConfiguration
     {
-        public int Version { get; set; } = 2;
+        /// <summary>The config layout this build writes; older files are brought up to it by <see cref="ConvertConfig"/>.</summary>
+        public const int CurrentVersion = 5;
+        public int Version { get; set; } = CurrentVersion;
         public bool AutoMode
         {
             get => autoMode;
@@ -39,6 +41,11 @@ namespace Artisan
         public int StandardMMUses => TempMaxMaterialMiracles ?? MaxMaterialMiracles;
         public int StandardMMSteps => TempMinimumStepsBeforeMiracle ?? MinimumStepsBeforeMiracle;
         public int MaxPercentage = 100;
+        /// <summary>The standard solver tries other actions and plays each craft out before choosing, rather than going by its rules alone.</summary>
+        public bool StandardSolverLookahead = true;
+        /// <summary>How the standard solver starts a craft that goes for quality.</summary>
+        public StandardOpener StandardOpener = StandardOpener.MuscleMemory;
+        public bool ExpertSolverLookahead = true;
         public bool UseTricksGood = false;
         public int MaxIQPrepTouch = 10;
         public bool UseTricksExcellent = false;
@@ -111,6 +118,24 @@ namespace Artisan
 
         public bool UseConsumablesTrial = false;
         public bool UseConsumablesQuickSynth = false;
+        /// <summary>
+        ///     When something set to quick synth can't be yet (the recipe has never been crafted), make that first
+        ///     normal craft with the Progress Only solver rather than the item's own, then quick synth the rest.
+        /// </summary>
+        public bool ProgressOnlyToUnlockQuickSynth = false;
+
+        /// <summary>A box around a crystal in the crafting log when there aren't enough of it for the selected recipe.</summary>
+        public bool HighlightMissingCrystals = true;
+
+        // How long quick synthesis has been taking, kept by QuickSynthTiming so estimates start from them (0 until measured)
+        public double QuickSynthGapSeconds = 0; // between batches of one run (an earlier version also counted the player's own restarts)
+        public double QuickSynthFirstSeconds = 0;
+        public double QuickSynthItemSeconds = 0;
+        public double QuickSynthTailSeconds = 0;
+
+        // How crafts with a solver have been going against prediction, kept by CraftTiming (0 until measured)
+        public double CraftPace = 0;
+        public double CraftGapSeconds = 0;
         public RecipeConfig DefaultConsumables = new(){
             requiredFood = RecipeConfig.Disabled,
             requiredPotion = RecipeConfig.Disabled,
@@ -138,7 +163,6 @@ namespace Artisan
         public bool SkipMacroStepIfUnable = false;
         public bool DisableAllaganTools = false;
         public bool DisableMacroArtisanRecommendation = false;
-        public bool UseQualityStarter = false;
         public bool HideContextMenus = false;
         public int ContextMenuLoops = 1;
         public float ListCraftThrottle2 = 1f;
@@ -155,6 +179,10 @@ namespace Artisan
 
         /// <summary>Show the list editor's ingredients as the classic table rather than grouped cards.</summary>
         public bool IngredientsTableView = false;
+        /// <summary>Group the ingredients view's gathered items under the zone they're gathered in.</summary>
+        public bool IngredientsGatheredByLocation = false;
+        /// <summary>Group the ingredients view's fish under the zone they're caught in.</summary>
+        public bool IngredientsFishByLocation = false;
         /// <summary>Show only the header and status card in the window shown while crafting.</summary>
         public bool CraftingWindowCompact = false;
 
@@ -185,6 +213,8 @@ namespace Artisan
         public bool CompactMiniMenu = false;
         /// <summary>The <see cref="UI.PatchNotesWindow.NotesId"/> of the newest patch notes read; the pop-up shows when it isn't the newest listed.</summary>
         public string PatchNotesSeen = string.Empty;
+        /// <summary>Open the patch notes by themselves the first time Artisan loads after an update with new notes.</summary>
+        public bool ShowPatchNotesOnUpdate = true;
         public bool DisableSimulatorActionTooltips = false;
 
         public bool ReplaceSearch = true;
@@ -239,6 +269,8 @@ namespace Artisan
                 var json = JObject.Parse(contents);
                 var version = (int?)json["Version"] ?? 0;
                 ConvertConfig(json, version);
+                // Converted once: saved from here on as the current layout, so the steps above don't run again
+                json["Version"] = Math.Max(version, CurrentVersion);
                 var loadedConfig = json.ToObject<Configuration>() ?? new();
 
                 RaphaelCache.LoadRaphaelCache(loadedConfig, false);
@@ -295,6 +327,37 @@ namespace Artisan
                     json["RecipeConfigs"] = cvt;
                 }
             }
+
+            if (version <= 2)
+            {
+                // The ingredients table gained a Desynthesis source filter; saved filters from before it should show it
+                if (json["ShowItemsV1"] is JValue { Type: JTokenType.Integer } filter)
+                    json["ShowItemsV1"] = (long)filter | (long)UI.Tables.ItemFilter.Desynthesis;
+            }
+
+            if (version <= 3)
+            {
+                // ...and then Gardening, Other sources and Special content
+                if (json["ShowItemsV1"] is JValue { Type: JTokenType.Integer } filter)
+                    json["ShowItemsV1"] = (long)filter | (long)(UI.Tables.ItemFilter.Gardening | UI.Tables.ItemFilter.OtherSources | UI.Tables.ItemFilter.SpecialContent);
+            }
+
+            if (version <= 4)
+            {
+                // "Start crafts with Reflect" became one of the three opener choices
+                if ((bool?)json["UseQualityStarter"] == true)
+                    json["StandardOpener"] = (int)StandardOpener.Reflect;
+                json.Remove("UseQualityStarter");
+            }
         }
+    }
+
+    /// <summary>The action the standard solver opens a quality craft with.</summary>
+    public enum StandardOpener
+    {
+        MuscleMemory,
+        Reflect,
+        /// <summary>Plays the craft out after both and picks whichever reaches the quality target more often.</summary>
+        Dynamic,
     }
 }

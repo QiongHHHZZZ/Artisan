@@ -8,6 +8,7 @@ using ECommons.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using static Artisan.CraftingLogic.Solvers.ExpertSolverProfiles;
 
 namespace Artisan.CraftingLogic;
@@ -17,6 +18,12 @@ namespace Artisan.CraftingLogic;
 public static class CraftingProcessor
 {
     public static Solver.Recommendation NextRec => _nextRec;
+
+    /// <summary>
+    ///     A solver is working out the next action. Until it's done, <see cref="NextRec"/> is empty and
+    ///     <see cref="RecommendationReady"/> hasn't fired for this step.
+    /// </summary>
+    public static bool Thinking { get; private set; }
     public static SolverRef ActiveSolver = new("");
 
     public delegate void SolverStartedDelegate(Lumina.Excel.Sheets.Recipe recipe, SolverRef solver, CraftState craft, StepState initialStep);
@@ -35,6 +42,26 @@ public static class CraftingProcessor
     private static Solver? _activeSolver; // solver for current or expected crafting session
     private static uint? _expectedRecipe; // non-null and equal to recipe id if we've requested start of a specific craft (with a specific solver) and are waiting for it to start
     private static Solver.Recommendation _nextRec;
+    private static uint _progressOnlyNext; // recipe whose next craft uses the Progress Only solver whatever it's set to; cleared when any craft starts
+
+    // Solvers that look ahead can take a good part of a frame or more, so they work off the game thread. Each step's
+    // solve waits for the one before, since solvers keep track of the craft from one step to the next; a result that
+    // arrives after its craft has moved on or ended is dropped.
+    private static Task _solving = Task.CompletedTask;
+    private static int _solveGeneration;
+
+    /// <summary>
+    ///     Whether a craft that was meant to be a quick synth has to be a normal one first, and should only aim to
+    ///     finish: quick synthesis needs the recipe crafted once, and the setting to do that cheaply is on.
+    /// </summary>
+    public static bool UnlocksQuickSynth(Lumina.Excel.Sheets.Recipe recipe, bool wantsQuickSynth) =>
+        P.Config.ProgressOnlyToUnlockQuickSynth && wantsQuickSynth && recipe.CanQuickSynth && !P.ri.HasRecipeCrafted(recipe.RowId);
+
+    /// <summary>
+    ///     Makes the next craft of the recipe use the Progress Only solver instead of the one set for it. Only the
+    ///     next craft that starts: if it's a different recipe, or this one again later, the usual solver is used.
+    /// </summary>
+    public static void UseProgressOnlyForNextCraft(uint recipeId) => _progressOnlyNext = recipeId;
 
     public static void Setup()
     {
@@ -127,6 +154,9 @@ public static class CraftingProcessor
             ActiveSolver = new("");
         }
         _expectedRecipe = null;
+        // A one-off: used by this craft if it's the recipe asked for, and gone either way
+        var progressOnly = _progressOnlyNext != 0 && _progressOnlyNext == recipe.RowId;
+        _progressOnlyNext = 0;
         // we don't want any solvers running with broken gear
         if (RepairManager.GetMinEquippedPercent() == 0)
         {
@@ -140,7 +170,11 @@ public static class CraftingProcessor
         {
             // if we didn't provide an explicit solver, create one - but make sure if we have manually assigned one, it is actually supported
             var recipeConfig = P.Config.RecipeConfigs.GetValueOrDefault(recipe.RowId);
-            var autoSolver = GetSolverForRecipe(recipeConfig, craft);
+            var autoSolver = progressOnly && FindSolver(craft, typeof(ProgressOnlySolverDefinition).FullName!, 0) is { } unlock
+                ? unlock
+                : GetSolverForRecipe(recipeConfig, craft);
+            if (progressOnly)
+                Svc.Log.Debug($"[CProc] Progress only for #{recipe.RowId}, to unlock quick synthesis");
             if (autoSolver.UnsupportedReason.Length > 0)
             {
                 SolverFailed?.Invoke(recipe, autoSolver.UnsupportedReason);
@@ -175,12 +209,45 @@ public static class CraftingProcessor
         }
 
         SolverStarted?.Invoke(recipe, ActiveSolver, craft, initialStep);
+        Solve(recipe, craft, initialStep);
+    }
 
-        _nextRec = _activeSolver.Solve(craft, initialStep);
-        if (Simulator.CannotUseAction(craft, initialStep, _nextRec.Action, out string reason))
+    /// <summary>Asks the active solver for the next action off the game thread, and hands it out on the game thread once it's ready.</summary>
+    private static void Solve(Lumina.Excel.Sheets.Recipe? recipe, CraftState craft, StepState step)
+    {
+        var solver = _activeSolver!;
+        var solverRef = ActiveSolver;
+        var generation = ++_solveGeneration;
+        _nextRec = new();
+        Thinking = true;
+        _solving = _solving.ContinueWith(_ =>
+        {
+            Solver.Recommendation rec;
+            try
+            {
+                rec = solver.Solve(craft, step);
+            }
+            catch (Exception e)
+            {
+                Svc.Log.Error(e, "The solver failed to pick an action");
+                rec = new();
+            }
+            Svc.Framework.RunOnFrameworkThread(() => Deliver(generation, solver, recipe, solverRef, craft, step, rec));
+        }, TaskScheduler.Default);
+    }
+
+    private static void Deliver(int generation, Solver solver, Lumina.Excel.Sheets.Recipe? recipe, SolverRef solverRef, CraftState craft, StepState step, Solver.Recommendation rec)
+    {
+        if (generation != _solveGeneration || solver != _activeSolver)
+            return; // the craft has moved on, or ended
+
+        Thinking = false;
+        _nextRec = rec;
+        Svc.Log.Debug($"Next rec is: {_nextRec.Action} on {_nextRec.Comment}");
+        if (Simulator.CannotUseAction(craft, step, _nextRec.Action, out string reason))
             DuoLog.Error(string.Format(SolversStrings.UnableToUseXX, _nextRec.Action.NameOfAction(), reason));
         if (_nextRec.Action != Skills.None)
-            RecommendationReady?.Invoke(recipe, ActiveSolver, craft, initialStep, _nextRec);
+            RecommendationReady?.Invoke(recipe, solverRef, craft, step, _nextRec);
     }
 
     private static void OnCraftAdvanced(Lumina.Excel.Sheets.Recipe? recipe, CraftState craft, StepState step)
@@ -196,12 +263,7 @@ public static class CraftingProcessor
             P.Config.DebugTrackConditions.AddRecipeCondition(craft, step);
         }
 
-        _nextRec = _activeSolver.Solve(craft, step);
-        Svc.Log.Debug($"Next rec is: {_nextRec.Action} on {_nextRec.Comment}");
-        if (Simulator.CannotUseAction(craft, step, _nextRec.Action, out string reason))
-            DuoLog.Error(string.Format(SolversStrings.UnableToUseXX, _nextRec.Action.NameOfAction(), reason));
-        if (_nextRec.Action != Skills.None)
-            RecommendationReady?.Invoke(recipe, ActiveSolver, craft, step, _nextRec);
+        Solve(recipe, craft, step);
     }
 
     private static void OnCraftFinished(Lumina.Excel.Sheets.Recipe? recipe, CraftState craft, StepState finalStep, bool cancelled)
@@ -216,5 +278,7 @@ public static class CraftingProcessor
         _activeSolver = null;
         ActiveSolver = new("");
         _nextRec = new();
+        ++_solveGeneration;
+        Thinking = false;
     }
 }

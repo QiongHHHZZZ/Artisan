@@ -412,6 +412,24 @@ namespace Artisan.Resources.Settings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Look ahead with random conditions.
+        /// </summary>
+        internal static string ExpertSolverLookahead {
+            get {
+                return ResourceManager.GetString("ExpertSolverLookahead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before each action, the solver plays the rest of the craft out many times, with conditions rolled at random the way expert recipes roll them and its usual rules choosing every later action. It does this for its usual choice and for every other sensible action, and only uses a different action when that comes out clearly better on average. Each step takes a little longer to work out. Turn this off to go back to the solver&apos;s rules alone..
+        /// </summary>
+        internal static string ExpertSolverLookaheadHelp {
+            get {
+                return ResourceManager.GetString("ExpertSolverLookaheadHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Fetch prices from Universalis.
         /// </summary>
         internal static string FetchPricesFromUniversalis {
@@ -484,11 +502,20 @@ namespace Artisan.Resources.Settings {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to If disabled, each craft will start with [s!MuscleMemory]..
+        ///   Looks up a localized string similar to Highlight crystals you don&apos;t have enough of.
         /// </summary>
-        internal static string IfDisabledEachCraftWillStartWith {
+        internal static string HighlightMissingCrystals {
             get {
-                return ResourceManager.GetString("IfDisabledEachCraftWillStartWith", resourceCulture);
+                return ResourceManager.GetString("HighlightMissingCrystals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Puts a box around a crystal in the crafting log when you don&apos;t have enough of it for the selected recipe..
+        /// </summary>
+        internal static string HighlightMissingCrystalsHelp {
+            get {
+                return ResourceManager.GetString("HighlightMissingCrystalsHelp", resourceCulture);
             }
         }
         
@@ -781,6 +808,24 @@ namespace Artisan.Resources.Settings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Use Progress Only to unlock quick synthesis.
+        /// </summary>
+        internal static string ProgressOnlyToUnlockQuickSynth {
+            get {
+                return ResourceManager.GetString("ProgressOnlyToUnlockQuickSynth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When something set to quick synth (in a crafting list, or in {0} with &quot;{1}&quot; on) has never been crafted, the first craft is made with the Progress Only Solver instead of the solver chosen for it, and the rest are quick synthesised..
+        /// </summary>
+        internal static string ProgressOnlyToUnlockQuickSynthHelp {
+            get {
+                return ResourceManager.GetString("ProgressOnlyToUnlockQuickSynthHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reducing this can help save CP..
         /// </summary>
         internal static string ReducingThisCanHelpSaveCP {
@@ -935,6 +980,24 @@ namespace Artisan.Resources.Settings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show patch notes after an update.
+        /// </summary>
+        internal static string ShowPatchNotesAfterUpdate {
+            get {
+                return ResourceManager.GetString("ShowPatchNotesAfterUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens the &quot;{0}&quot; window the first time Artisan loads after an update that has new notes. You can always open it yourself from the button at the bottom of the sidebar..
+        /// </summary>
+        internal static string ShowPatchNotesAfterUpdateHelp {
+            get {
+                return ResourceManager.GetString("ShowPatchNotesAfterUpdateHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Shows a total of completed recipes in each leveling category, or a tick if all are completed..
         /// </summary>
         internal static string ShowsATotalOfCompletedRecipesIn {
@@ -998,6 +1061,33 @@ namespace Artisan.Resources.Settings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Dynamic opener.
+        /// </summary>
+        internal static string StandardDynamicOpener {
+            get {
+                return ResourceManager.GetString("StandardDynamicOpener", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opener.
+        /// </summary>
+        internal static string StandardOpener {
+            get {
+                return ResourceManager.GetString("StandardOpener", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How the solver starts crafts that go for quality. {0} makes a lot of progress early on. {1} gets quality going straight away and tends to suit recipes with lower durability. &quot;{2}&quot; works out at the start of each craft whether {0} or {1} gives the best chance of reaching the quality you want, and starts with that one..
+        /// </summary>
+        internal static string StandardOpenerHelp {
+            get {
+                return ResourceManager.GetString("StandardOpenerHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Standard Recipe Solver Settings.
         /// </summary>
         internal static string StandardRecipeSolverSettings {
@@ -1007,11 +1097,20 @@ namespace Artisan.Resources.Settings {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Start crafts with [s!Reflect].
+        ///   Looks up a localized string similar to Plan crafts ahead.
         /// </summary>
-        internal static string StartCraftsWithSReflect {
+        internal static string StandardSolverLookahead {
             get {
-                return ResourceManager.GetString("StartCraftsWithSReflect", resourceCulture);
+                return ResourceManager.GetString("StandardSolverLookahead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The solver plans the whole craft ahead, much as Raphael does but fast enough to run while you craft: it searches for the rotation that reaches the most quality in the fewest steps, assuming Normal conditions, and plans again whenever a condition changes things. It also tries every other action it could use against its usual rules, and keeps whichever finishes best. Turn this off to go back to the solver&apos;s rules alone..
+        /// </summary>
+        internal static string StandardSolverLookaheadHelp {
+            get {
+                return ResourceManager.GetString("StandardSolverLookaheadHelp", resourceCulture);
             }
         }
         
@@ -1102,15 +1201,6 @@ namespace Artisan.Resources.Settings {
         internal static string ThisSettingWillDelayEachAutomaticAction {
             get {
                 return ResourceManager.GetString("ThisSettingWillDelayEachAutomaticAction", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This tends to be more favourable for recipes with lower durability..
-        /// </summary>
-        internal static string ThisTendsToBeMoreFavourableFor {
-            get {
-                return ResourceManager.GetString("ThisTendsToBeMoreFavourableFor", resourceCulture);
             }
         }
         

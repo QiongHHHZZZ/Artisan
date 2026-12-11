@@ -4,6 +4,7 @@ using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Artisan.UI
 {
@@ -91,6 +92,12 @@ namespace Artisan.UI
         /// <summary>True to hide the row at <paramref name="idx"/>.</summary>
         protected virtual bool Filtered(int idx) => false;
 
+        /// <summary>
+        ///     Called once a frame before any row is drawn, for work the rows share. Rows are only drawn while
+        ///     on screen, so per-row work in <see cref="OnDraw"/> mustn't be needed by the others.
+        /// </summary>
+        protected virtual void BeforeRows() { }
+
         protected virtual bool OnDelete(int idx) => throw new NotImplementedException();
 
         protected virtual bool OnAdd(string name) => throw new NotImplementedException();
@@ -127,6 +134,7 @@ namespace Artisan.UI
                     }
 
                     DrawRows();
+                    UpdateDrag();
                 }
             }
 
@@ -134,38 +142,144 @@ namespace Artisan.UI
                 DrawButtons(width);
         }
 
+        /// <summary>The rows the filter lets through, rebuilt only when the filter or the items change.</summary>
+        private readonly List<int> shown = new();
+        private string shownFilter = string.Empty;
+        private int shownCount = -1;
+        private long shownAt;
+
         private void DrawRows()
         {
-            var canMove = ListFlags.HasFlag(Flags.Move);
-            for (var idx = 0; idx < Items.Count; idx++)
+            BeforeRows();
+
+            // With no filter every row shows, so the clipper can index the items directly. With one, the matches
+            // are found again when it changes, and twice a second in case the items were edited
+            var filtering = ListFlags.HasFlag(Flags.Filter) && Filter.Length > 0;
+            if (filtering)
             {
-                if (ListFlags.HasFlag(Flags.Filter) && Filtered(idx))
-                    continue;
-
-                using var rowId = ImRaii.PushId(idx);
-                if (OnDraw(idx, out var changes) && idx != CurrentIdx)
+                var now = Environment.TickCount64;
+                if (Filter != shownFilter || Items.Count != shownCount || now - shownAt > 500)
                 {
-                    CurrentIdx = idx;
-                    Current = Items[idx];
+                    shown.Clear();
+                    for (var idx = 0; idx < Items.Count; idx++)
+                        if (!Filtered(idx))
+                            shown.Add(idx);
+                    shownFilter = Filter;
+                    shownCount = Items.Count;
+                    shownAt = now;
                 }
+            }
 
-                if (changes)
-                    ItemSkipTriggered?.Invoke(this, true);
-
-                // Drag to reorder: once the pointer leaves the held row, swap with the neighbour it moved towards
-                if (canMove && ImGui.IsItemActive() && !ImGui.IsItemHovered())
+            // Only the rows on screen are drawn, so a list of thousands costs no more than a short one
+            var count = filtering ? shown.Count : Items.Count;
+            anchorRow = -1;
+            var lastRow = -1;
+            var lastY = 0f;
+            var clipper = ImGui.ImGuiListClipper();
+            clipper.Begin(count);
+            try
+            {
+                while (clipper.Step())
                 {
-                    var next = idx + (ImGui.GetMouseDragDelta(ImGuiMouseButton.Left).Y < 0f ? -1 : 1);
-                    if (next >= 0 && next < Items.Count && OnMove(idx, next))
+                    for (var row = clipper.DisplayStart; row < clipper.DisplayEnd; row++)
                     {
-                        if (CurrentIdx == idx)
-                            SetCurrent(next);
-                        else if (CurrentIdx == next)
-                            SetCurrent(idx);
-                        ImGui.ResetMouseDragDelta();
+                        var idx = filtering ? shown[row] : row;
+                        if (idx >= Items.Count)
+                            break;
+
+                        // Where the rows sit, so a drag can tell which row the pointer is level with
+                        var y = ImGui.GetCursorScreenPos().Y;
+                        if (anchorRow < 0)
+                            (anchorRow, anchorY) = (row, y);
+                        if (lastRow == row - 1 && y > lastY)
+                            rowStep = y - lastY;
+                        (lastRow, lastY) = (row, y);
+
+                        DrawRow(idx, filtering);
                     }
                 }
             }
+            finally
+            {
+                clipper.End();
+                clipper.Destroy();
+            }
+        }
+
+        private void DrawRow(int idx, bool filtering)
+        {
+            // Keyed on the item rather than its place, so the row being dragged stays the held one as it moves
+            var item = Items[idx];
+            using var rowId = ImRaii.PushId(item is not null && !typeof(T).IsValueType ? RuntimeHelpers.GetHashCode(item) : idx);
+            if (OnDraw(idx, out var changes) && idx != CurrentIdx)
+            {
+                CurrentIdx = idx;
+                Current = Items[idx];
+            }
+
+            if (changes)
+                ItemSkipTriggered?.Invoke(this, true);
+
+            // A row held and pulled past the drag threshold starts a reorder; the search hides rows, so not while filtering
+            if (dragIdx < 0 && ListFlags.HasFlag(Flags.Move) && !filtering && ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+            {
+                dragIdx = idx;
+                dragCount = Items.Count;
+            }
+        }
+
+        // ------------------------------------------------------------ drag to reorder
+
+        /// <summary>The row being dragged, or -1. Kept here rather than read from ImGui, as the held row can scroll out of view.</summary>
+        private int dragIdx = -1;
+        private int dragCount;
+        /// <summary>A row drawn this frame and its top, and the distance from one row to the next.</summary>
+        private int anchorRow = -1;
+        private float anchorY, rowStep;
+
+        /// <summary>
+        ///     Moves the dragged row to the row the pointer is level with. Only the height counts, so wandering out
+        ///     to the side changes nothing; above or below the list it scrolls, at a speed that grows with the distance.
+        /// </summary>
+        private void UpdateDrag()
+        {
+            if (dragIdx < 0)
+                return;
+            if (!ImGui.IsMouseDown(ImGuiMouseButton.Left) || Items.Count != dragCount || dragIdx >= Items.Count
+                || (ListFlags.HasFlag(Flags.Filter) && Filter.Length > 0))
+            {
+                dragIdx = -1;
+                return;
+            }
+
+            ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNs);
+            if (anchorRow < 0 || rowStep <= 0f)
+                return;
+
+            var mouseY = ImGui.GetMousePos().Y;
+            var top = ImGui.GetWindowPos().Y + ImGui.GetStyle().WindowPadding.Y;
+            var bottom = ImGui.GetWindowPos().Y + ImGui.GetWindowSize().Y - ImGui.GetStyle().WindowPadding.Y;
+            var beyond = mouseY < top ? mouseY - top : mouseY > bottom ? mouseY - bottom : 0f;
+            if (beyond != 0f)
+            {
+                var speed = MathF.Min(MathF.Abs(beyond) * 12f, rowStep * 40f) + rowStep * 4f;
+                ImGui.SetScrollY(Math.Clamp(ImGui.GetScrollY() + MathF.Sign(beyond) * speed * ImGui.GetIO().DeltaTime, 0f, ImGui.GetScrollMaxY()));
+            }
+
+            // The row level with the pointer, the pointer held inside the list's edges
+            var y = Math.Clamp(mouseY, top, bottom);
+            var target = Math.Clamp((int)MathF.Floor((y - (anchorY - anchorRow * rowStep)) / rowStep), 0, Items.Count - 1);
+            if (target == dragIdx || !OnMove(dragIdx, target))
+                return;
+
+            // The rows between shifted by one, so the selection may have too
+            if (CurrentIdx == dragIdx)
+                CurrentIdx = target;
+            else if (dragIdx < target && CurrentIdx > dragIdx && CurrentIdx <= target)
+                CurrentIdx--;
+            else if (target < dragIdx && CurrentIdx >= target && CurrentIdx < dragIdx)
+                CurrentIdx++;
+            dragIdx = target;
         }
 
         private void DrawButtons(float width)
