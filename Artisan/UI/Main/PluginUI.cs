@@ -1,5 +1,6 @@
 ﻿using Artisan.Autocraft;
 using Artisan.CraftingLists;
+using Artisan.CraftingLogic;
 using Artisan.FCWorkshops;
 using Artisan.RawInformation;
 using Artisan.RawInformation.Character;
@@ -484,6 +485,54 @@ namespace Artisan.UI
             return changed;
         }
 
+        /// <summary>The language choices, shared by their settings card and the patch notes. True when one changed.</summary>
+        internal static bool DrawLanguages(string id)
+        {
+            SettingsSearch.Row(SettingsStrings.Language);
+            var changed = DrawLanguageCombo(SettingsStrings.Language, $"{id}Artisan", SettingsStrings.LanguageAutomatic,
+                SettingsStrings.LanguageHelp, Localization.SupportedLanguages, ref P.Config.Language);
+
+            // Regional clients only have game data in their own language, so there is nothing to choose
+            if (Localization.SupportedGameLanguages.Any())
+            {
+                SettingsSearch.Row(SettingsStrings.GameLanguage);
+                changed |= DrawLanguageCombo(SettingsStrings.GameLanguage, $"{id}Game", SettingsStrings.GameLanguageAutomatic,
+                    SettingsStrings.GameLanguageHelp, Localization.SupportedGameLanguages, ref P.Config.GameLanguage);
+            }
+
+            return changed;
+        }
+
+        /// <summary>A language dropdown: an automatic choice, then <paramref name="languages"/>. Applies a new choice straight away, and is true when it changed.</summary>
+        private static bool DrawLanguageCombo(string label, string id, string automatic, string help,
+            System.Collections.Generic.IEnumerable<(string Code, string Name)> languages, ref string selected)
+        {
+            var current = selected;
+            var picked = current;
+            ImGui.SetNextItemWidth(Theme.Px(250f));
+            if (ImGui.BeginCombo($"{label}###{id}", languages.FirstOrDefault(x => x.Code == current).Name ?? automatic))
+            {
+                if (ImGui.Selectable(automatic, string.IsNullOrEmpty(current)))
+                    picked = string.Empty;
+
+                foreach (var (code, name) in languages)
+                {
+                    if (ImGui.Selectable(name, current == code))
+                        picked = code;
+                }
+
+                ImGui.EndCombo();
+            }
+            ImGuiComponents.HelpMarker(help);
+
+            if (picked == current)
+                return false;
+
+            selected = picked;
+            Localization.Apply();
+            return true;
+        }
+
         private void DrawOverview()
         {
             // Hero: the wordmark, then the welcome text
@@ -771,30 +820,7 @@ namespace Artisan.UI
                 ImGuiComponents.HelpMarker(string.Format(SettingsStrings.ProgressOnlyToUnlockQuickSynthHelp, CommonStrings.Endurance, EnduranceStrings.UseQuickSynthesisWherePossible));
 
                 ImGui.PushItemWidth(250);
-                var currentLanguage = Localization.SupportedLanguages.FirstOrDefault(x => x.Code == P.Config.Language).Name ?? SettingsStrings.LanguageAutomatic;
-                SettingsSearch.Row(SettingsStrings.Language);
-                if (ImGui.BeginCombo(SettingsStrings.Language + "###ArtisanLanguage", currentLanguage))
-                {
-                    if (ImGui.Selectable(SettingsStrings.LanguageAutomatic, string.IsNullOrEmpty(P.Config.Language)))
-                    {
-                        P.Config.Language = string.Empty;
-                        Localization.Apply();
-                        changed = true;
-                    }
-
-                    foreach (var (code, name) in Localization.SupportedLanguages)
-                    {
-                        if (ImGui.Selectable(name, P.Config.Language == code))
-                        {
-                            P.Config.Language = code;
-                            Localization.Apply();
-                            changed = true;
-                        }
-                    }
-
-                    ImGui.EndCombo();
-                }
-                ImGuiComponents.HelpMarker(SettingsStrings.LanguageHelp);
+                changed |= DrawLanguages("settingsLanguage");
 
                 changed |= Widgets.ToggleSwitchLabeled(SettingsStrings.DisableEnduranceAndPauseListsWhenDuty, ref P.Config.RequestToStopDuty);
 
@@ -812,19 +838,6 @@ namespace Artisan.UI
 
                 changed |= Widgets.ToggleSwitchLabeled(SettingsStrings.DisableAutoEquippingRequiredItemsForSpecial, ref P.Config.DontEquipItems);
                 ImGuiComponents.HelpMarker(SettingsStrings.ExamplesIncludeTheIxalSocietyQuestAnd);
-
-                ImGui.Dummy(new Vector2(0, 5f));
-                SettingsSearch.Row(SettingsStrings.ResetAllCosmicExplorationRecipeConfigs);
-                if (ImGuiEx.ButtonCtrl(SettingsStrings.ResetAllCosmicExplorationRecipeConfigs))
-                {
-                    var copy = P.Config.RecipeConfigs;
-                    foreach (var c in copy)
-                    {
-                        if (LuminaSheets.Sheet<Recipe>().GetRow(c.Key).Number == 0)
-                            P.Config.RecipeConfigs.Remove(c.Key);
-                    }
-                    P.Config.Save();
-                }
 
                 ImGui.Unindent();
 
@@ -1228,10 +1241,79 @@ namespace Artisan.UI
                 ImGui.Dummy(new Vector2(0, 10f));
             }
 
+            if (SettingsSearch.Section("settingsReset", SettingsStrings.ResetData))
+            using (var settingsReset = Widgets.CollapsibleCard("settingsReset", FontAwesomeIcon.Undo, SettingsStrings.ResetData, forceOpen: SettingsSearch.ForceOpen))
+            if (settingsReset.Open)
+                DrawResetData();
+
             if (changed)
             {
                 P.Config.Save();
             }
+        }
+
+        /// <summary>
+        ///     Buttons that put a setting back to the default on every recipe that has its own, all in one place. Each says
+        ///     how many recipes it would change, and needs Ctrl held to click, as none of them can be undone.
+        /// </summary>
+        private static void DrawResetData()
+        {
+            ImGui.Dummy(new Vector2(0, 2f));
+            using (ImRaii.PushColor(ImGuiCol.Text, Theme.TextMuted))
+                ImGui.TextWrapped(SettingsStrings.ResetDataHelp);
+            ImGui.Spacing();
+
+            var configs = P.Config.RecipeConfigs;
+            var defaultsPath = $"{CommonStrings.Settings} > {SettingsStrings.GeneralSettings} > {SettingsStrings.DefaultConsumables}";
+
+            ResetRow("resetFood", SettingsStrings.ResetFoodAllRecipes, string.Format(SettingsStrings.ResetConsumableHelp, defaultsPath),
+                configs.Where(c => c.Value.requiredFood != RecipeConfig.Default).Select(c => c.Key),
+                c => { c.requiredFood = RecipeConfig.Default; c.requiredFoodHQ = true; });
+
+            ResetRow("resetMedicine", SettingsStrings.ResetMedicineAllRecipes, string.Format(SettingsStrings.ResetConsumableHelp, defaultsPath),
+                configs.Where(c => c.Value.requiredPotion != RecipeConfig.Default).Select(c => c.Key),
+                c => { c.requiredPotion = RecipeConfig.Default; c.requiredPotionHQ = true; });
+
+            ResetRow("resetManuals", SettingsStrings.ResetManualsAllRecipes, string.Format(SettingsStrings.ResetConsumableHelp, defaultsPath),
+                configs.Where(c => c.Value.requiredManual != RecipeConfig.Default || c.Value.requiredSquadronManual != RecipeConfig.Default).Select(c => c.Key),
+                c => { c.requiredManual = RecipeConfig.Default; c.requiredSquadronManual = RecipeConfig.Default; });
+
+            ResetRow("resetSolvers", SettingsStrings.ResetSolversAllRecipes, SettingsStrings.ResetSolversHelp,
+                configs.Where(c => c.Value.SolverType != "" || c.Value.SolverFlavour != 0).Select(c => c.Key),
+                c => { c.SolverType = ""; c.SolverFlavour = 0; });
+
+            // Cosmic Exploration recipes lose their settings altogether, as they always have
+            var cosmic = configs.Keys.Where(k => LuminaSheets.Sheet<Recipe>().GetRowOrDefault(k)?.Number == 0).ToList();
+            ResetRow("resetCosmic", SettingsStrings.ResetAllCosmicExplorationRecipeConfigs, SettingsStrings.ResetCosmicHelp, cosmic, null);
+
+            ImGui.Dummy(new Vector2(0, 5f));
+        }
+
+        /// <summary>
+        ///     One reset: a Ctrl-click button naming how many recipes it would change (greyed out if none), and what it does
+        ///     on hover. <paramref name="reset"/> is applied to each of those recipes' settings, or, if null, they're removed.
+        /// </summary>
+        private static void ResetRow(string id, string label, string help, System.Collections.Generic.IEnumerable<uint> recipes, Action<RecipeConfig>? reset)
+        {
+            var ids = recipes.ToList();
+            SettingsSearch.Row(label);
+            using (ImRaii.Disabled(ids.Count == 0))
+            {
+                if (ImGuiEx.ButtonCtrl($"{label} ({ids.Count})###{id}"))
+                {
+                    foreach (var key in ids)
+                    {
+                        if (reset == null)
+                            P.Config.RecipeConfigs.Remove(key);
+                        else if (P.Config.RecipeConfigs.TryGetValue(key, out var config))
+                            reset(config);
+                    }
+                    P.Config.Save();
+                    Notify.Success(string.Format(SettingsStrings.ResetDone, ids.Count));
+                }
+            }
+            ImGui.SameLine();
+            Widgets.HelpMarker(help);
         }
 
         private void ShowEnduranceMessage()

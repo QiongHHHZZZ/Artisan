@@ -146,7 +146,7 @@ public static class CraftingProcessor
 
     private static void OnCraftStarted(Lumina.Excel.Sheets.Recipe recipe, CraftState craft, StepState initialStep, bool trial)
     {
-        Svc.Log.Debug($"[CProc] OnCraftStarted #{recipe.RowId} '{recipe.ItemResult.Value.Name.ToDalamudString()}' (trial={trial}) (cosmic={craft.IsCosmic}) (IQ={craft.InitialQuality}) (PQ={craft.CraftProgress}/{craft.CraftQualityMax})");
+        Svc.Log.Debug($"[CProc] OnCraftStarted #{recipe.RowId} '{recipe.ItemResult.Localized().Name.ToDalamudString()}' (trial={trial}) (cosmic={craft.IsCosmic}) (IQ={craft.InitialQuality}) (PQ={craft.CraftProgress}/{craft.CraftQualityMax})");
         if (_expectedRecipe != null && _expectedRecipe.Value != recipe.RowId)
         {
             Svc.Log.Error($"Unexpected recipe started: expected {_expectedRecipe}, got {recipe.RowId}");
@@ -188,8 +188,9 @@ public static class CraftingProcessor
             }
             if (_activeSolver.GetType().FullName.Contains("Expert"))
             {
-                var expertProfile = P.Config.ExpertSolverProfiles.FindExpertProfile(recipeConfig.ExpertProfileID) ?? P.Config.ExpertSolverProfiles.GetDefaultProfile();
-                expertProfile.SetPerRecipeSettings(recipeConfig);
+                // A recipe nobody has changed the settings for has no config of its own yet
+                var expertProfile = P.Config.ExpertSolverProfiles.FindExpertProfile(recipeConfig?.ExpertProfileID ?? 0) ?? P.Config.ExpertSolverProfiles.GetDefaultProfile();
+                expertProfile.SetPerRecipeSettings(recipeConfig ?? new());
                 _activeSolver.SetActiveProfile(expertProfile);
             }
             ActiveSolver = new(autoSolver.Name, _activeSolver);

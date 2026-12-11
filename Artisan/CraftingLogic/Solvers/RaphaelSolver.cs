@@ -131,7 +131,8 @@ namespace Artisan.CraftingLogic.Solvers
                         catch (Exception ex) { ex.Log(); }
                         finally
                         {
-                            if (Tasks.TryRemove(key, out var t) && t.FromStartCraft && Crafting.CurState is Crafting.State.WaitStart)
+                            // Only this build's own entry: a new build for the same key may have replaced it since
+                            if (Tasks.TryRemove(new KeyValuePair<RaphaelOptions, RaphaelTaskInfo>(key, info)) && info.FromStartCraft && Crafting.CurState is Crafting.State.WaitStart)
                             {
                                 DuoLog.Error(SolversStrings.RaphaelHasTimedOutOrCancelledBefore);
                                 Crafting.CurState = Crafting.State.InvalidState;
@@ -216,12 +217,14 @@ namespace Artisan.CraftingLogic.Solvers
                 }
                 finally
                 {
+                    // The config and game state belong to the game thread
                     if (info.Succeeded)
-                    {
-                        AutoSwitch(craft, key);
-                        P.Config.Save();
-                    }
-                    Tasks.TryRemove(key, out _);
+                        Svc.Framework.RunOnFrameworkThread(() =>
+                        {
+                            AutoSwitch(craft, key);
+                            P.Config.Save();
+                        });
+                    Tasks.TryRemove(new KeyValuePair<RaphaelOptions, RaphaelTaskInfo>(key, info));
                 }
             }, cts.Token);
 
@@ -282,19 +285,19 @@ namespace Artisan.CraftingLogic.Solvers
                         {
                             if (c.StatLevel < 7)
                             {
-                                Svc.Log.Debug($"Skipping {c.Recipe.RowId} ({c.Recipe.ItemResult.Value.Name}) - Raphael solver not unlocked");
+                                Svc.Log.Debug($"Skipping {c.Recipe.RowId} ({c.Recipe.ItemResult.Localized().Name}) - Raphael solver not unlocked");
                                 continue;
                             }
                             if (autoSwitchOk(c.Recipe.RowId))
                             {
-                                //Svc.Log.Information($"Switching {c.Recipe.RowId} ({c.Recipe.ItemResult.Value.Name}) to Raphael solver");
+                                //Svc.Log.Information($"Switching {c.Recipe.RowId} ({c.Recipe.ItemResult.Localized().Name}) to Raphael solver");
                                 var switchConfig = P.Config.RecipeConfigs.GetValueOrDefault(c.Recipe.RowId) ?? new();
                                 switchConfig.SolverType = opt.Def.GetType().FullName!;
                                 switchConfig.SolverFlavour = opt.Flavour;
                                 P.Config.RecipeConfigs[c.Recipe.RowId] = switchConfig;
                             }
                             else
-                                Svc.Log.Information($"Skipping {c.Recipe.RowId} ({c.Recipe.ItemResult.Value.Name}) because it already has a macro assigned");
+                                Svc.Log.Information($"Skipping {c.Recipe.RowId} ({c.Recipe.ItemResult.Localized().Name}) because it already has a macro assigned");
                         }
                     }
                 }
@@ -475,8 +478,9 @@ namespace Artisan.CraftingLogic.Solvers
                     {
                         if (ImGui.Button(CommonStrings.CancelRaphaelGeneration, new Vector2(ImGui.GetContentRegionAvail().X, 25f.Scale())))
                         {
-                            Tasks.TryRemove(opts, out var task);
-                            task.Cancellation.Cancel();
+                            // It may have finished, and taken itself off, since this frame began
+                            if (Tasks.TryRemove(opts, out var task))
+                                task.Cancellation.Cancel();
                         }
                     }
                 }
@@ -913,6 +917,6 @@ namespace Artisan.CraftingLogic.Solvers
         public RaphaelSolutionConfig SolutionConfig = new();
 
         public override int GetHashCode() => RaphaelCache.GetKeyForLookups(this).GetHashCode();
-        public override bool Equals(object? obj) => obj != null && obj.GetHashCode() == this.GetHashCode();
+        public override bool Equals(object? obj) => obj is RaphaelOptions other && RaphaelCache.GetKeyForLookups(other) == RaphaelCache.GetKeyForLookups(this);
     }
 }

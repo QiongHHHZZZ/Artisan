@@ -124,6 +124,7 @@ namespace Artisan.UI
                 ]),
                 new(() => PatchNotesStrings.HeadingWhileCrafting,
                 [
+                    new Change(() => string.Format(PatchNotesStrings.V502ExpectedResult, CraftingStrings.ExpectedResult, RaphaelCacheStrings.Quality)),
                     new Change(() => string.Format(PatchNotesStrings.V502StandardLookahead, SolversStrings.StandardRecipeSolver, CommonStrings.Settings,
                         SettingsStrings.StandardRecipeSolverSettings, SettingsStrings.StandardSolverLookahead), DrawStandardLookaheadToggle),
                     new Change(() => string.Format(PatchNotesStrings.V502DynamicOpener, SolversStrings.StandardRecipeSolver, CommonStrings.Settings,
@@ -133,9 +134,15 @@ namespace Artisan.UI
                         SettingsStrings.ExpertRecipeSolverSettings, SettingsStrings.ExpertSolverLookahead), DrawExpertLookaheadToggle),
                     new Change(() => string.Format(PatchNotesStrings.V502ProgressOnlyUnlock, CommonStrings.Settings, SettingsStrings.GeneralSettings, SettingsStrings.ProgressOnlyToUnlockQuickSynth, CommonStrings.Endurance)),
                 ]),
+                new(() => PatchNotesStrings.HeadingLanguages,
+                [
+                    new Change(() => string.Format(PatchNotesStrings.V502GameLanguage, CommonStrings.Settings, SettingsStrings.GeneralSettings, SettingsStrings.Language, SettingsStrings.GameLanguage), DrawLanguages),
+                ]),
                 new(() => PatchNotesStrings.HeadingMisc,
                 [
                     new Change(() => string.Format(PatchNotesStrings.V502CrystalHighlight, CommonStrings.Settings, SettingsStrings.UISettings, SettingsStrings.HighlightMissingCrystals)),
+                    new Change(() => string.Format(PatchNotesStrings.V502ResetData, CommonStrings.Settings, SettingsStrings.ResetData,
+                        SettingsStrings.ResetAllCosmicExplorationRecipeConfigs, SettingsStrings.GeneralSettings)),
                     new Change(() => string.Format(PatchNotesStrings.V502PatchNotesSetting, CommonStrings.Settings, SettingsStrings.UISettings,
                         SettingsStrings.ShowPatchNotesAfterUpdate, PatchNotesStrings.ButtonLabel), DrawShowOnUpdateToggle),
                 ]),
@@ -365,6 +372,12 @@ namespace Artisan.UI
         private static void DrawExpertLookaheadToggle()
         {
             if (Widgets.ToggleSwitchLabeled($"{SettingsStrings.ExpertSolverLookahead}###patchNotesExpertLookahead", ref P.Config.ExpertSolverLookahead))
+                P.Config.Save();
+        }
+
+        private static void DrawLanguages()
+        {
+            if (PluginUI.DrawLanguages("patchNotesLanguage"))
                 P.Config.Save();
         }
 
